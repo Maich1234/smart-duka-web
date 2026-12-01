@@ -28,7 +28,6 @@ import type { AxiosError } from 'axios';
 import {
   forceLogoutStaff,
   approveStaffDeletion,
-  declineStaffDeletion,
   getStaffDeletionRequests,
   type StaffActiveSession,
 } from '@/services/staff';
@@ -93,8 +92,6 @@ export default function StaffDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [forceLogoutOpen, setForceLogoutOpen] = useState(false);
   const [approveClosureOpen, setApproveClosureOpen] = useState(false);
-  const [declineClosureOpen, setDeclineClosureOpen] = useState(false);
-  const [declineReason, setDeclineReason] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [resetError, setResetError] = useState('');
@@ -190,20 +187,6 @@ export default function StaffDetailPage() {
     onError: (err: unknown) => {
       const e = err as { response?: { data?: { message?: string } } };
       showToast(e.response?.data?.message || 'Failed to approve closure request', 'error');
-    },
-  });
-
-  const declineClosureMutation = useMutation({
-    mutationFn: () => declineStaffDeletion(id, declineReason.trim() || undefined),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff', id] });
-      queryClient.invalidateQueries({ queryKey: ['staffDeletionRequests'] });
-      setDeclineClosureOpen(false);
-      setDeclineReason('');
-    },
-    onError: (err: unknown) => {
-      const e = err as { response?: { data?: { message?: string } } };
-      showToast(e.response?.data?.message || 'Failed to decline closure request', 'error');
     },
   });
 
@@ -319,9 +302,6 @@ export default function StaffDetailPage() {
                   : ` If you don't answer within ${approvalWindowDays} days of the request it goes ahead on its own.`}
               </p>
               <div className="flex gap-3 pt-1">
-                <Button variant="outline" className="flex-1" onClick={() => setDeclineClosureOpen(true)}>
-                  Decline
-                </Button>
                 <Button variant="danger" className="flex-1" onClick={() => setApproveClosureOpen(true)}>
                   Approve
                 </Button>
@@ -595,34 +575,6 @@ export default function StaffDetailPage() {
         </div>
       </Modal>
 
-      {/* Decline Closure Modal */}
-      <Modal
-        isOpen={declineClosureOpen}
-        onClose={() => setDeclineClosureOpen(false)}
-        title="Decline this request?"
-      >
-        <p className="text-gray-600 mb-4">
-          {staff.name}&apos;s account stays open and they&apos;ll be told you declined. They can ask
-          again, so it&apos;s worth saying why.
-        </p>
-        <Input
-          label="Reason (optional)"
-          placeholder="e.g. Finish this month's stock take first"
-          value={declineReason}
-          maxLength={300}
-          onChange={(e) => setDeclineReason(e.target.value)}
-        />
-        <div className="flex gap-3 justify-end mt-6">
-          <Button variant="outline" onClick={() => setDeclineClosureOpen(false)}>Cancel</Button>
-          <Button
-            variant="danger"
-            loading={declineClosureMutation.isPending}
-            onClick={() => declineClosureMutation.mutate()}
-          >
-            Decline request
-          </Button>
-        </div>
-      </Modal>
     </div>
   );
 }

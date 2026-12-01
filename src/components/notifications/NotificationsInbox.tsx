@@ -12,6 +12,7 @@ import {
   Shield,
   Clock,
   Megaphone,
+  Banknote,
   type LucideIcon,
 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -32,6 +33,7 @@ const TYPE_META: Record<string, { icon: LucideIcon; label: string }> = {
   negative_stock_alert: { icon: AlertTriangle, label: 'Negative stock' },
   daily_sales_anomaly: { icon: TrendingUp, label: 'Sales alert' },
   daily_summary: { icon: BarChart3, label: 'Daily summary' },
+  payment_received: { icon: Banknote, label: 'Payment received' },
   subscription_reminder: { icon: ShieldCheck, label: 'Subscription' },
   shift_closed: { icon: Clock, label: 'Shift' },
   campaign: { icon: Megaphone, label: 'Announcement' },
@@ -56,6 +58,7 @@ export default function NotificationsInbox() {
   const { data, isLoading } = useQuery({
     queryKey: ['notifications', page],
     queryFn: () => getNotifications({ page, limit: 20 }),
+    refetchInterval: 60_000,
   });
 
   const items = data?.data ?? [];

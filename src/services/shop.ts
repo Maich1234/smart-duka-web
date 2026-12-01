@@ -40,6 +40,7 @@ export interface Shop {
    * still opt out of AI processing for their shop.
    */
   aiEnabled?: boolean;
+  aiConsentVersion?: number;
   /**
    * The till's payment buttons, owner-managed and ordered. Absent on shops
    * predating the setting — read it through resolveSaleMethods(), which falls
@@ -83,7 +84,6 @@ export interface UpdateShopConfigData {
   showStaffCommission?: boolean;
   purchasingEnabled?: boolean;
   purchaseCostAllocationMethod?: 'quantity' | 'value' | 'none';
-  aiEnabled?: boolean;
   paymentMethods?: ShopPaymentMethod[];
   creditSettings?: Partial<CreditSettings>;
 }
@@ -91,6 +91,14 @@ export interface UpdateShopConfigData {
 export async function getShopConfig(): Promise<Shop> {
   const res = await api.get<ShopConfigResponse>('/shop');
   return res.data.data;
+}
+
+export async function updateAiConsent(enabled: boolean): Promise<ShopConfigResponse> {
+  const res = await api.put<ShopConfigResponse>('/shop/ai-consent', {
+    aiEnabled: enabled,
+    ...(enabled ? { aiConsentVersion: 1 } : {}),
+  });
+  return res.data;
 }
 
 export async function updateShopConfig(data: UpdateShopConfigData): Promise<Shop> {
@@ -101,7 +109,30 @@ export async function updateShopConfig(data: UpdateShopConfigData): Promise<Shop
 /** Multipart upload; the backend stores it on Cloudinary and returns the URL. */
 export async function uploadShopLogo(file: File): Promise<string> {
   const form = new FormData();
-  form.append('logo', file);
+  if (file.size > 25 * 1024 * 1024) throw new Error('Choose an image smaller than 25 MB.');
+  const image = await createImageBitmap(file).catch(() => {
+    throw new Error('Could not open that image. Choose a PNG, JPEG, or WebP logo.');
+  });
+  try {
+    if (image.width * image.height > 64_000_000) throw new Error('Choose an image with a lower resolution.');
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('This browser could not resize the logo.');
+    for (const edge of [384, 256, 192]) {
+      const scale = Math.min(1, edge / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (blob && blob.size > 0 && blob.size <= 256 * 1024) {
+        form.append('logo', blob, 'logo.png');
+        break;
+      }
+    }
+  } finally {
+    image.close();
+  }
+  if (!form.has('logo')) throw new Error('Could not make this logo small enough. Choose a simpler image.');
   const res = await api.post<{ success: boolean; data: { logoUrl: string } }>('/shop/logo', form, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });

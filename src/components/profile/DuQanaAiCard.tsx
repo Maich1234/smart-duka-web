@@ -4,32 +4,35 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Sparkles, ShieldCheck, HelpCircle, ChevronRight } from 'lucide-react';
+import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import Modal from '@/components/ui/Modal';
 import { useAiAccess } from '@/hooks/useAiAccess';
 import { SHOP_QUERY_KEY } from '@/hooks/useShop';
-import { updateShopConfig } from '@/services/shop';
+import { updateAiConsent } from '@/services/shop';
 
 // This article lives here now. It used to point at the mobile app's hosted
 // Help Center, which was correct before this app became the canonical front
 // end and stale afterwards.
-const HELP_URL = '/help/smart-duka-ai';
+const HELP_URL = '/help/duqana-ai';
 
 /**
  * Profile's "DuQana AI" card — its own section, separate from the plain
  * Shop Details form, since this one combines subscription-gated upsell with
  * an owner opt-in/out once subscribed (see hooks/useAiAccess.ts).
  */
-export function DukanaAiCard() {
+export function DuQanaAiCard() {
   const { state, aiEnabled } = useAiAccess();
   const [showPrivacy, setShowPrivacy] = useState(false);
+  const [confirmEnable, setConfirmEnable] = useState(false);
   const [error, setError] = useState('');
   const queryClient = useQueryClient();
 
   const toggleMutation = useMutation({
-    mutationFn: (enabled: boolean) => updateShopConfig({ aiEnabled: enabled }),
+    mutationFn: updateAiConsent,
     onSuccess: () => {
       setError('');
+      setConfirmEnable(false);
       queryClient.invalidateQueries({ queryKey: SHOP_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['aiInsight'] });
     },
@@ -38,7 +41,7 @@ export function DukanaAiCard() {
     },
   });
 
-  const isSubscribed = state === 'disabled' || state === 'enabled';
+  const canManageAi = aiEnabled || state === 'disabled' || state === 'enabled';
 
   return (
     <Card>
@@ -53,7 +56,7 @@ export function DukanaAiCard() {
         <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>
       )}
 
-      {!isSubscribed ? (
+      {!canManageAi ? (
         <Link href="/owner/subscription" className="flex items-center justify-between gap-3 group">
           <p className="text-sm text-gray-500 max-w-sm">
             Daily insights and a business chat assistant, included with any active subscription.
@@ -71,8 +74,9 @@ export function DukanaAiCard() {
               type="button"
               role="switch"
               aria-checked={aiEnabled}
+              aria-label="Enable Duqana AI"
               disabled={toggleMutation.isPending}
-              onClick={() => toggleMutation.mutate(!aiEnabled)}
+              onClick={() => aiEnabled ? toggleMutation.mutate(false) : setConfirmEnable(true)}
               className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50"
               style={{ backgroundColor: aiEnabled ? '#0F766E' : '#E5E7EB' }}
             >
@@ -122,15 +126,27 @@ export function DukanaAiCard() {
         <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-gray-500 shrink-0" />
       </Link>
 
+      <Modal isOpen={confirmEnable} onClose={() => setConfirmEnable(false)} title="Share data with Google Gemini?" size="sm">
+        <p className="text-sm text-gray-600 leading-relaxed">
+          Duqana sends your chat messages and relevant shop data, such as sales, inventory, expenses, and staff
+          performance, to Google Gemini to generate answers and insights. Duqana stores chat history so you
+          can revisit it. Avoid entering personal information in chat. You can turn AI off in Settings.
+        </p>
+        {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="outline" onClick={() => setConfirmEnable(false)}>Cancel</Button>
+          <Button loading={toggleMutation.isPending} onClick={() => toggleMutation.mutate(true)}>Enable AI</Button>
+        </div>
+      </Modal>
       <Modal isOpen={showPrivacy} onClose={() => setShowPrivacy(false)} title="DuQana AI & your data" size="sm">
         <p className="text-sm text-gray-600 leading-relaxed">
-          DuQana AI (powered by Google Gemini) reads a summary of your shop&apos;s sales, inventory, expenses, and aggregated staff performance to answer questions and generate insights. It never sees customer personal data.
+          DuQana AI (powered by Google Gemini) reads a summary of your shop&apos;s sales, inventory, expenses, and aggregated staff performance to answer questions and generate insights. Your chat messages are also sent to Gemini. Avoid entering personal information in chat.
         </p>
         <p className="text-sm text-gray-600 leading-relaxed mt-3">
           Conversations are stored securely and linked to your shop so you can revisit them later.
         </p>
         <p className="text-sm text-gray-600 leading-relaxed mt-3">
-          Turning this off stops all Gemini processing for your shop immediately.
+          Turning AI off prevents new Gemini requests for your shop.
         </p>
       </Modal>
     </Card>

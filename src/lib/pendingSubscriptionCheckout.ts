@@ -1,12 +1,13 @@
 import type { BillingCycle } from '@/services/subscription';
 
-export type CheckoutProvider = 'mpesa' | 'bank';
+export type CheckoutProvider = 'mpesa' | 'card' | 'airtel' | 'bank';
 export interface CheckoutParams {
-  provider?: 'mpesa' | 'bank' | 'card';
+  provider?: Exclude<CheckoutProvider, 'bank'>;
   phoneNumber?: string;
   billingCycle: BillingCycle;
   planSlug?: string;
   promoCode?: string;
+  expectedAmount?: number;
 }
 export interface PendingCheckout {
   version: 1;
@@ -17,6 +18,8 @@ export interface PendingCheckout {
 }
 export const CHECKOUT_EVENT = 'duqana:checkout-changed';
 const prefix = 'duqana:subscription-checkout:v1:';
+const checkoutProvider = (provider?: string): CheckoutProvider | undefined =>
+  provider === 'mpesa' || provider === 'card' || provider === 'airtel' || provider === 'bank' ? provider : undefined;
 const unavailable = '!unavailable!';
 export const checkoutScope = (user: { _id: string; role: string; shop: { _id: string } } | null) =>
   user?.role === 'owner' && user._id && user.shop?._id ? `${user._id}:${user.shop._id}` : '';
@@ -32,7 +35,7 @@ export function parseCheckout(raw: string | null): PendingCheckout | null {
   try {
     const p = JSON.parse(raw);
     if (p.version !== 1 || typeof p.key !== 'string' || !p.key || p.key.length > 128
-      || !['mpesa', 'bank'].includes(p.provider) || !p.params
+      || !['mpesa', 'card', 'airtel', 'bank'].includes(p.provider) || !p.params
       || !['monthly', 'quarterly', 'yearly'].includes(p.params.billingCycle)
       || (p.paymentId != null && (typeof p.paymentId !== 'string' || !/^[a-f\d]{24}$/i.test(p.paymentId)))) throw new Error();
     return p;
@@ -57,7 +60,6 @@ function writeCheckout(scope: string, entry: PendingCheckout | null) {
 export function prepareCheckout(scope: string, params: CheckoutParams, key: string): PendingCheckout {
   const existing = readCheckout(scope);
   if (existing) return existing;
-  if (params.provider === 'card') throw new Error('Please choose M-Pesa or bank checkout.');
   const entry: PendingCheckout = { version: 1, key, provider: params.provider ?? 'mpesa', params: { ...params } };
   try {
     writeCheckout(scope, entry); // Save before sending any payment request.
@@ -72,7 +74,7 @@ export function prepareCheckout(scope: string, params: CheckoutParams, key: stri
 export function recordCheckout(scope: string, key: string, data: { paymentId: string; status: string; provider?: string }) {
   const entry = readCheckout(scope);
   if (!entry || entry.key !== key) return;
-  const provider = data.provider === 'bank' ? 'bank' : data.provider === 'mpesa' ? 'mpesa' : entry.provider;
+  const provider = checkoutProvider(data.provider) ?? entry.provider;
   const updated = { ...entry, provider, paymentId: data.paymentId };
   // Only a fresh server response decides completion; stored data is not proof.
   writeCheckout(scope, ['success', 'failed', 'cancelled', 'expired'].includes(data.status) ? null : updated);
@@ -91,10 +93,14 @@ export function rememberServerCheckout(scope: string, data: { paymentId: string;
     catch { if (raw === unavailable) return; }
     // An authenticated server record can repair a damaged local copy.
   }
-  const provider = data.provider === 'bank' ? 'bank' : 'mpesa';
+  const provider = checkoutProvider(data.provider) ?? 'mpesa';
   writeCheckout(scope, {
     version: 1, key: crypto.randomUUID(), provider,
-    params: { provider, billingCycle: data.billingCycle ?? 'monthly' },
+    params: { billingCycle: data.billingCycle ?? 'monthly' },
     paymentId: data.paymentId,
   });
+}
+
+export function clearRetiredCheckout(scope: string) {
+  if (readCheckout(scope)?.provider === 'bank') writeCheckout(scope, null);
 }

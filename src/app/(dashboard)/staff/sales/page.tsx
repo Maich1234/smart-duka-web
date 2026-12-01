@@ -1,4 +1,5 @@
 'use client';
+import { useSubscription } from '@/hooks/useSubscription';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -301,6 +302,7 @@ export default function StaffSalesPage() {
   const fmt = useMoney();
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
+  const { access, canTrade } = useSubscription();
   const shopName = user?.shop?.name ?? 'DuQana';
   // Owner-granted refund permissions ('refund_all_sales' covers own sales too;
   // this page only ever lists the viewer's own sales)
@@ -536,6 +538,7 @@ export default function StaffSalesPage() {
   };
 
   const handleCheckout = () => {
+    if (!canTrade) return;
     if (!shopData || cart.length === 0 || creditAttempt || creditStorageError || !creditStorageReady || (paymentMethod === CREDIT_METHOD_KEY && creditEnabled && !creditCustomer)) return;
     if (negativeStockLines.length > 0) {
       setShowStockConfirm(true);
@@ -723,7 +726,8 @@ export default function StaffSalesPage() {
                     {(createSaleMutation.error as { response?: { data?: { message?: string } } }).response?.data?.message ?? 'Sale failed. Try again.'}
                   </div>
                 )}
-                <button onClick={handleCheckout} disabled={!shopData || !saleMethods.some(method => method.key === paymentMethod) || createSaleMutation.isPending || !!creditAttempt || creditStorageError || !creditStorageReady || (paymentMethod === CREDIT_METHOD_KEY && creditEnabled && !creditCustomer) || (paymentMethod === MPESA_METHOD_KEY && mpesaEnabled && !isValidPhone)}
+                  {!canTrade && <p role="status" className="text-sm text-amber-800">{access ? 'Ask the shop owner to renew the subscription.' : 'Checking the shop subscription…'}</p>}
+                  <button onClick={handleCheckout} disabled={!canTrade || !shopData || !saleMethods.some(method => method.key === paymentMethod) || createSaleMutation.isPending || !!creditAttempt || creditStorageError || !creditStorageReady || (paymentMethod === CREDIT_METHOD_KEY && creditEnabled && !creditCustomer) || (paymentMethod === MPESA_METHOD_KEY && mpesaEnabled && !isValidPhone)}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-control font-semibold text-white disabled:opacity-60" style={{ backgroundColor: '#0F766E' }}>
                   {createSaleMutation.isPending
                     ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Processing...</>

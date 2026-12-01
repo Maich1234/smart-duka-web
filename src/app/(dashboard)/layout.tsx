@@ -32,6 +32,9 @@ const isStaffReachable = (pathname: string) =>
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const canReadWhenLocked = ['/owner/subscription', '/owner/profile', '/owner/sales'].some(
+    (path) => pathname === path || pathname.startsWith(path + '/'),
+  );
   const { isAuthenticated, user } = useAuthStore();
   const { access, isLoading: subscriptionLoading } = useSubscription();
   const { shop } = useShop();
@@ -72,10 +75,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     // Subscription + grace period exhausted → every owner route funnels to
     // the paywall until an M-PESA payment lands, same as the mobile app's
     // owner layout. Staff aren't paywalled either, matching mobile.
-    if (user?.role === 'owner' && access?.state === 'locked' && !pathname.startsWith('/owner/subscription')) {
+    if (user?.role === 'owner' && access?.state === 'locked' && !canReadWhenLocked) {
       router.push('/owner/subscription');
     }
-  }, [mounted, isAuthenticated, user, access, pathname, router]);
+  }, [mounted, isAuthenticated, user, access, pathname, router, canReadWhenLocked]);
 
   // access is undefined until this resolves — rendering real content before
   // then lets a locked owner's dashboard flash on screen for a frame before
@@ -93,7 +96,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const wrongRole = !user ||
     (user.role === 'staff' && pathname.startsWith('/owner') && !isStaffReachable(pathname)) ||
     (user.role === 'owner' && pathname.startsWith('/staff'));
-  const subscriptionLocked = user?.role === 'owner' && access?.state === 'locked' && !pathname.startsWith('/owner/subscription');
+  const subscriptionLocked = user?.role === 'owner' && access?.state === 'locked' && !canReadWhenLocked;
   if (wrongRole || subscriptionLocked) return <div className="flex min-h-screen items-center justify-center"><Spinner size="lg" /></div>;
 
   return (

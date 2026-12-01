@@ -44,9 +44,7 @@ export const useShop = ({ live = false }: { live?: boolean } = {}) => {
     shiftManagementEnabled: shop?.shiftManagementEnabled ?? false,
     showStaffCommission: shop?.showStaffCommission ?? false,
     purchasingEnabled: shop?.purchasingEnabled ?? false,
-    // Opt-out rather than opt-in: the backend defaults aiEnabled to true, so
-    // an absent field means "on", and only an explicit false switches it off.
-    aiEnabled: shop?.aiEnabled ?? true,
+    aiEnabled: shop?.aiEnabled === true && shop.aiConsentVersion === 1,
     purchaseCostAllocationMethod: shop?.purchaseCostAllocationMethod ?? 'quantity',
     currency: shop?.currency ?? 'KES',
   };

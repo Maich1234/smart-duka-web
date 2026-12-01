@@ -73,6 +73,7 @@ export default function LoginPage() {
       // hourly.
       login(userData, token, refreshToken);
       showToast('Signed in successfully', 'success');
+
     } catch (err: unknown) {
       const error = err as {
         response?: { data?: { message?: string; fieldErrors?: { field: string; message: string }[] } };

@@ -69,8 +69,6 @@ export default function DeleteAccountPage() {
                 <li>4. Enter your password and type <strong>DELETE</strong> to confirm.</li>
               </ol>
             </div>
-            {/* Staff closures are owner-approved, so this page must not promise
-                a same-day deletion to a cashier who reads it. */}
             <div
               className="flex gap-4 rounded-xl p-5 mt-4"
               style={{ backgroundColor: '#FEF3C7' }}
@@ -78,13 +76,13 @@ export default function DeleteAccountPage() {
               <Users className="w-5 h-5 shrink-0 mt-0.5" style={{ color: '#B45309' }} />
               <div>
                 <p className="font-semibold mb-1" style={{ color: '#78350F' }}>
-                  If you work for a shop, your owner approves it first
+                  Staff accounts have a notice period
                 </p>
                 <p className="text-sm leading-relaxed" style={{ color: '#78350F' }}>
                   Staff accounts are issued by a shop, so the request goes to the shop owner before the
                   14-day countdown starts. Your account keeps working normally while it waits, and you can
                   withdraw the request at any time. If the owner doesn&apos;t respond within 14 days it
-                  goes ahead without them. An unanswered request can&apos;t block you indefinitely. Your
+                  goes ahead without them. Your shop owner cannot cancel your request. Your
                   sales and shift records stay with the shop as its bookkeeping either way.
                 </p>
               </div>

@@ -130,15 +130,3 @@ export async function approveStaffDeletion(
   const res = await api.post(`/staff/${id}/deletion-request/approve`);
   return res.data;
 }
-
-/**
- * Declines a closure request. The reason is relayed verbatim to the staff
- * member, who is free to ask again.
- */
-export async function declineStaffDeletion(
-  id: string,
-  reason?: string
-): Promise<{ success: boolean; message: string }> {
-  const res = await api.post(`/staff/${id}/deletion-request/decline`, { reason: reason ?? '' });
-  return res.data;
-}

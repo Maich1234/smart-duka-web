@@ -1,4 +1,5 @@
 'use client';
+import { useSubscription } from '@/hooks/useSubscription';
 
 import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -345,6 +346,7 @@ export default function SalesPage() {
   const fmt = useMoney();
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
+  const { access, canTrade } = useSubscription();
   const shopName = user?.shop?.name ?? 'DuQana';
 
   const { shop: shopData, refetch: refetchShop } = useShop({ live: tab === 'new' });
@@ -547,6 +549,7 @@ export default function SalesPage() {
   };
 
   const handleCheckout = () => {
+    if (!canTrade) return;
     if (cart.length === 0) return;
     if (negativeStockLines.length > 0) {
       setShowStockConfirm(true);
@@ -844,8 +847,9 @@ export default function SalesPage() {
                     </div>
                   )}
 
+                    {!canTrade && <p role="status" className="text-sm text-amber-800">{access ? 'Renew the subscription to resume checkout.' : 'Checking the shop subscription…'}</p>}
                   <button onClick={handleCheckout}
-                    disabled={!shopData || !saleMethods.some(method => method.key === paymentMethod) || createSaleMutation.isPending || (paymentMethod === MPESA_METHOD_KEY && mpesaEnabled && !isValidPhone)}
+                    disabled={!canTrade || !shopData || !saleMethods.some(method => method.key === paymentMethod) || createSaleMutation.isPending || (paymentMethod === MPESA_METHOD_KEY && mpesaEnabled && !isValidPhone)}
                     className="w-full flex items-center justify-center gap-2 py-3.5 rounded-control font-semibold text-white transition-all disabled:opacity-60"
                     style={{ backgroundColor: '#0F766E' }}>
                     {createSaleMutation.isPending

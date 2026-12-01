@@ -43,7 +43,7 @@ export default function HelpPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-14">
         <a
-          href="/help/smart-duka-ai"
+          href="/help/duqana-ai"
           className="group flex items-center gap-4 rounded-xl border border-gray-100 p-5 mb-12 hover:shadow-sm transition-all"
           style={{ background: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)' }}
         >

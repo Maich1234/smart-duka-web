@@ -9,7 +9,7 @@ interface ToggleProps {
 }
 
 /**
- * A switch. Extracted from the inline copy in DukanaAiCard once the shop
+ * A switch. Extracted from the inline copy in DuQanaAiCard once the shop
  * settings grew five more of them.
  */
 export default function Toggle({ checked, onChange, disabled, label }: ToggleProps) {

@@ -33,7 +33,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={clsx(
-          'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-1',
+          'inline-flex items-center justify-center gap-2 font-semibold transition-[background-color,border-color,color,transform] duration-150 motion-reduce:transition-none disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-1',
           variantStyles[variant],
           sizeStyles[size],
           className
@@ -41,7 +41,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading && (
-          <span className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+          <span aria-hidden="true" className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full motion-safe:animate-spin" />
         )}
         {children}
       </button>

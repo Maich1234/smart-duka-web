@@ -137,6 +137,8 @@ export interface PricingPreview {
   quarterlySavings: number;
   yearlySavings: number;
   promoDiscount: number;
+  promotion?: { title: string; automatic: boolean } | null;
+  referralDiscount?: number;
   additionalCharge?: number;
   amountDue: number;
   currency: string;
@@ -149,11 +151,12 @@ export interface SubscriptionPaymentState {
   amount: number;
   currency: string;
   additionalCharge?: number;
+  checkoutUrl?: string | null;
   receipt: string | null;
   periodEnd: string | null;
-  errorMessage: string | null;
   checkoutReleased?: boolean;
   duplicateOf?: string;
+  errorMessage: string | null;
 }
 
 export async function getPlans(): Promise<PlansResponse> {
@@ -184,18 +187,18 @@ export async function previewPricing(params: {
   return res.data;
 }
 
-export async function validatePromo(code: string): Promise<{
+export async function validatePromo(code: string, billingCycle: BillingCycle): Promise<{
   success: boolean;
   data: { code: string; title: string; description: string; discountType: 'percentage' | 'fixed'; discountValue: number };
 }> {
-  const res = await api.post('/subscriptions/promo/validate', { code });
+  const res = await api.post('/subscriptions/promo/validate', { code, billingCycle });
   return res.data;
 }
 
-export type PaymentProvider = 'mpesa' | 'card' | 'bank';
+export type PaymentProvider = 'mpesa' | 'card' | 'airtel' | 'bank';
 
 export async function initiateSubscriptionPayment(
-  params: { phoneNumber?: string; billingCycle: BillingCycle; planSlug?: string; promoCode?: string; provider?: PaymentProvider },
+  params: { phoneNumber?: string; billingCycle: BillingCycle; planSlug?: string; promoCode?: string; expectedAmount?: number; provider?: 'mpesa' | 'card' | 'airtel' },
   idempotencyKey?: string
 ): Promise<{
   success: boolean;
@@ -204,15 +207,14 @@ export async function initiateSubscriptionPayment(
     paymentId: string;
     receipt?: string | null;
     errorMessage?: string | null;
+    checkoutReleased?: boolean;
     status: PaymentStatus;
     provider?: PaymentProvider | 'free';
     amount: number;
-    checkoutReleased?: boolean;
     currency: string;
-    /** Paystack only — the client opens its own popup with these. Null for M-Pesa. */
-    publicKey: string | null;
     /** Null until the provider reference is known, or when no provider charge is needed. */
     providerRef: string | null;
+    checkoutUrl?: string | null;
   };
   message: string;
 }> {
@@ -220,7 +222,7 @@ export async function initiateSubscriptionPayment(
   const attempt = prepareCheckout(scope, params, idempotencyKey ?? crypto.randomUUID());
   if (attempt.paymentId) {
     const result = await getSubscriptionPaymentStatus(attempt.paymentId);
-    return { success: true, data: { ...result.data, provider: result.data.provider ?? attempt.provider, publicKey: null, providerRef: null }, message: 'Checking your previous payment.' };
+    return { success: true, data: { ...result.data, provider: result.data.provider ?? attempt.provider, providerRef: null }, message: 'Checking your previous payment.' };
   }
   try {
     const res = await api.post('/subscriptions/pay', attempt.params, { headers: { 'X-Idempotency-Key': attempt.key } });

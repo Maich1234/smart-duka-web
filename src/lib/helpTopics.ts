@@ -346,7 +346,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         ],
       },
     ],
-    relatedSlugs: ['product-types', 'recording-sales', 'staff-permissions', 'smart-duka-ai'],
+    relatedSlugs: ['product-types', 'recording-sales', 'staff-permissions', 'duqana-ai'],
   },
   {
     slug: 'product-types',
@@ -703,10 +703,10 @@ export const HELP_TOPICS: HelpTopic[] = [
         paragraphs: ['The Push Notifications toggle controls whether you get alerts for things like unusual sales activity or low stock.'],
       },
     ],
-    relatedSlugs: ['receipts-and-ratings', 'smart-duka-ai'],
+    relatedSlugs: ['receipts-and-ratings', 'duqana-ai'],
   },
   {
-    slug: 'smart-duka-ai',
+    slug: 'duqana-ai',
     title: 'DuQana AI',
     category: 'DuQana AI',
     summary: 'What DuQana AI does, how to turn it on, and what data it uses.',

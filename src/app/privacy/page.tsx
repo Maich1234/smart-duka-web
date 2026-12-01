@@ -58,7 +58,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="What we collect">
-            <P>We collect only what the service needs to work:</P>
+            <P>We collect the following information to operate the service. Optional mobile analytics is described below:</P>
             <Bullets
               items={[
                 'Account details: your name, email address, phone number, and password (stored only as a salted hash, never in readable form).',
@@ -90,19 +90,37 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="Who we share it with">
-            <P>Only the providers needed to deliver the service:</P>
+            <P>We use the following service providers:</P>
             <Bullets
               items={[
                 'Safaricom (M-Pesa / Daraja): to request and confirm payments. They receive the payer phone number and amount.',
                 'Google Gemini: to generate AI business insights and answer your questions in Ask DuQana. See below.',
                 'Google Firebase: to deliver push notifications.',
+                'PostHog: optional mobile app usage analytics, when you enable it.',
                 'Vercel and MongoDB Atlas: hosting and database infrastructure.',
                 'Cloudinary: to store shop logos you upload.',
               ]}
             />
           </Section>
 
+          <Section title="Optional mobile app analytics">
+            <P>
+              If you enable Optional usage analytics in your profile, DuQana sends a limited set of
+              feature views and sale-saving interactions to PostHog so we can improve the app. Events
+              include the platform, your general role (owner or staff), and a randomly generated ID
+              for the app session. PostHog receives network information such as your IP address when
+              the app connects. We disable location lookup and PostHog person profiles for these events.
+            </P>
+            <P>
+              These events exclude account IDs, names, contact details, shop and customer records,
+              and payment and sale details. Optional analytics is off until you enable it. You can
+              turn it off for your account on the device at any time under Profile. Turning it off
+              stops future collection on that device.
+            </P>
+          </Section>
+
           <Section title="AI features and Google Gemini">
+            <P>If you report an AI response, DuQana stores the report with that response for review. We use reports to investigate unsafe answers and improve safety controls. Reports and chat history are removed when the shop account is permanently closed.</P>
             <P>
               DuQana&apos;s AI insights and the Ask DuQana assistant work by sending a{' '}
               <strong>summary of your business data</strong> to Google Gemini: aggregated sales totals,
@@ -111,9 +129,9 @@ export default function PrivacyPage() {
             </P>
             <Bullets
               items={[
-                'No customer personal data is ever included.',
-                'AI features are off unless your shop has an active subscription, and an owner can switch DuQana AI off entirely from Profile at any time.',
-                'When it is off, nothing is sent to Gemini at all.',
+                'Messages you enter in chat are sent to Gemini. Avoid entering personal information in chat.',
+                'AI requests require an eligible subscription and the owner’s explicit approval of the AI data disclosure. The owner can disable AI in Settings at any time.',
+                'Turning AI off prevents new Gemini requests for your shop.',
               ]}
             />
             <P>
@@ -138,7 +156,7 @@ export default function PrivacyPage() {
             </P>
             <P>
               <strong>What we keep:</strong> completed sales, purchases, expenses, and payment records are
-              retained as business accounting records, with personal identifiers detached from them. A shop
+              retained as business accounting records. Staff names and IDs are detached from retained credit transactions when the account closes. Other records may retain identifiers required for bookkeeping, security, or fraud prevention. A shop
               cannot lawfully erase its own tax and bookkeeping history because an app account was closed,
               and these records may be required by the Kenya Revenue Authority. They are no longer linked to
               you personally, and they are not used for any other purpose.

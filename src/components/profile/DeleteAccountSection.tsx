@@ -117,21 +117,17 @@ export default function DeleteAccountSection() {
     );
   }
 
-  // ── Filed, waiting on the owner ──────────────────────────────────────────
-  // Deliberately not styled as danger: nothing has happened to the account,
-  // and it may never — the owner can decline.
   if (awaitingApproval) {
     return (
       <Card>
         <div className="flex items-start gap-3">
           <Hourglass className="w-5 h-5 shrink-0 mt-0.5" style={{ color: '#B45309' }} />
           <div className="flex-1">
-            <p className="font-bold" style={{ color: '#0F172A' }}>Waiting for your shop owner</p>
+            <p className="font-bold" style={{ color: '#0F172A' }}>Closure request received</p>
             <p className="text-sm text-gray-600 mt-1 leading-relaxed">
               You asked to close your account
               {preview?.deletionRequestedAt ? ` on ${formatDay(preview.deletionRequestedAt)}` : ''}.
-              Your shop owner has to approve it first. Nothing changes until they do, and you can
-              keep using DuQana normally.
+              Your request proceeds automatically after the notice period. You can keep using DuQana and withdraw your request before closure.
             </p>
             {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
             <Button
@@ -179,7 +175,7 @@ export default function DeleteAccountSection() {
           <div className="space-y-4">
             <p className="text-sm text-gray-600 leading-relaxed">
               {requiresApproval
-                ? `Your shop owner has to approve this first. Once they do, your account stays open for another ${graceDays} days and you can still cancel. After that it's permanent.`
+                ? `Your request proceeds automatically after the owner notice period. A ${graceDays}-day cooling-off period follows, and you can cancel before closure.`
                 : `Your account will stay open for ${graceDays} more days. Nothing is deleted until then, and you can cancel any time. After that it's permanent.`}
             </p>
 

@@ -17,7 +17,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import ContactChangeForm from '@/components/dashboard/ContactChangeForm';
 import Card from '@/components/ui/Card';
-import { DukanaAiCard } from '@/components/profile/DukanaAiCard';
+import { DuQanaAiCard } from '@/components/profile/DuQanaAiCard';
 import ShopFeaturesCard from '@/components/profile/ShopFeaturesCard';
 
 const profileSchema = z.object({
@@ -170,7 +170,7 @@ export default function ProfilePage() {
       invalidateShop();
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } }).response?.data?.message;
-      setShopError(msg || 'Logo upload failed');
+      setShopError(msg || (err instanceof Error ? err.message : 'Logo upload failed'));
     } finally {
       setUploadingLogo(false);
       if (logoInputRef.current) logoInputRef.current.value = '';
@@ -331,7 +331,7 @@ export default function ProfilePage() {
                     )}
                   </div>
                   <div className="flex-1">
-                    <input ref={logoInputRef} type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+                    <input ref={logoInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleLogoUpload} />
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
@@ -341,7 +341,7 @@ export default function ProfilePage() {
                       <Upload className="w-4 h-4" />
                       {uploadingLogo ? 'Uploading…' : shop.logoUrl ? 'Change Logo' : 'Upload Logo'}
                     </button>
-                    <p className="text-xs text-gray-400 mt-1.5">PNG, JPG up to 5MB · Square recommended</p>
+                    <p className="text-xs text-gray-400 mt-1.5">PNG, JPG or WebP. Resized automatically. Square recommended.</p>
                   </div>
                 </div>
               </div>
@@ -376,7 +376,7 @@ export default function ProfilePage() {
       {/* DuQana AI */}
       <ShopFeaturesCard />
 
-      <DukanaAiCard />
+      <DuQanaAiCard />
 
       {/* Change Password */}
       <Card>
