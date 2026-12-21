@@ -24,6 +24,7 @@ import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import Spinner from '@/components/ui/Spinner';
 import Table, { type Column } from '@/components/ui/Table';
+import TableEmptyState from '@/components/ui/TableEmptyState';
 import { buildReceiptHtml, printReceiptHtml } from '@/utils/receiptHtml';
 import { useMoney } from '@/lib/money';
 import { availableToAdd, clampQty, stepFor, negativeStockAfter } from '@/lib/stock';
@@ -933,7 +934,13 @@ export default function SalesPage() {
               keyExtractor={(sale) => sale._id}
               loading={salesLoading}
               onRowClick={setSelectedSale}
-              emptyMessage="No sales found. Adjust your filters or date range."
+              emptyState={(
+                <TableEmptyState
+                  kind={startDate || endDate || payFilter !== 'all' ? 'filtered' : 'first-use'}
+                  title={startDate || endDate || payFilter !== 'all' ? 'No sales match these filters.' : 'No sales recorded yet.'}
+                  detail={startDate || endDate || payFilter !== 'all' ? 'Try a different date range or payment method.' : 'Sales recorded at checkout will appear here.'}
+                />
+              )}
             />
             {salesTotalPages > 1 && (
               <div className="flex items-center justify-between px-4 py-3 border-t border-gray-50">

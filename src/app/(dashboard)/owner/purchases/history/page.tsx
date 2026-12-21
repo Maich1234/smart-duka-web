@@ -16,6 +16,8 @@ import { useShop } from '@/hooks/useShop';
 import { useAuthStore } from '@/store/authStore';
 import { hasPermission } from '@/lib/permissions';
 import { MONEY_OUT_METHOD_LABELS } from '@/constants/paymentMethods';
+import DataLoadError from '@/components/ui/DataLoadError';
+import TableEmptyState from '@/components/ui/TableEmptyState';
 
 const PAGE_SIZE = 20;
 
@@ -37,7 +39,7 @@ export default function PurchaseHistoryPage() {
   const [status, setStatus] = useState<'all' | PurchaseStatus>('all');
   const [sort, setSort] = useState<'newest' | 'oldest' | 'highest_cost' | 'lowest_cost'>('newest');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['purchases', page, search, status, sort],
     queryFn: () =>
       getPurchases({
@@ -91,6 +93,8 @@ export default function PurchaseHistoryPage() {
       ),
     },
   ];
+
+  if (isError && !data) return <DataLoadError label="purchase history" onRetry={() => { void refetch(); }} />;
 
   return (
     <div className="space-y-6">
@@ -154,7 +158,11 @@ export default function PurchaseHistoryPage() {
           keyExtractor={(purchase) => purchase._id}
           loading={isLoading}
           onRowClick={(purchase) => router.push(`/owner/purchases/${purchase._id}`)}
-          emptyMessage="No purchases match that."
+          emptyState={(search || status !== 'all') ? (
+            <TableEmptyState kind="filtered" title="No purchases match these filters." detail="Try a different search or status." actionLabel="Clear filters" onAction={() => { setSearch(''); setStatus('all'); setPage(1); }} />
+          ) : (
+            <TableEmptyState kind="first-use" title="No purchases recorded yet." detail="Completed purchases will appear here for review." />
+          )}
         />
       </Card>
 

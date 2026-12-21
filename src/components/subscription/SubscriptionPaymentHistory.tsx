@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Button from '@/components/ui/Button';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 import { getSubscriptionPaymentHistory, recheckSubscriptionPayment } from '@/services/subscription';
 
 const statuses = {
@@ -58,11 +59,7 @@ export default function SubscriptionPaymentHistory() {
       <h2 id="subscription-payment-history" className="text-xl font-semibold tracking-tight text-slate-950">Payment history</h2>
       <p className="mt-1 text-sm text-slate-600">Share the payment ID with support if you need help with a charge.</p>
       {query.isPending ? (
-        <div className="mt-4 space-y-3" role="status">
-          <span className="sr-only">Loading payment history</span>
-          <div aria-hidden="true" className="h-12 rounded-lg bg-slate-100 motion-safe:animate-pulse" />
-          <div aria-hidden="true" className="h-12 rounded-lg bg-slate-100 motion-safe:animate-pulse" />
-        </div>
+        <div className="mt-4"><SkeletonRows rows={3} /></div>
       ) : query.isError && !payments.length ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <p role="status" className="text-sm text-slate-600">Couldn’t load payment history.</p>

@@ -1,17 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import Providers from './providers';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { SOCIAL_IMAGE } from '@/lib/seo';
 import './globals.css';
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-plus-jakarta-sans',
-  display: 'swap',
-});
 
 const gegola = localFont({
   src: './fonts/gegola.otf',
@@ -65,7 +57,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${gegola.variable}`}>
+    <html lang="en" className={gegola.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

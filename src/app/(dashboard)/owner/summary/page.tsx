@@ -8,6 +8,7 @@ import Card from '@/components/ui/Card';
 import Spinner from '@/components/ui/Spinner';
 import { getDailySummary } from '@/services/shifts';
 import { useMoney } from '@/lib/money';
+import DataLoadError from '@/components/ui/DataLoadError';
 
 
 
@@ -33,7 +34,7 @@ export default function DailySummaryPage() {
   const fmt = useMoney();
   const [date, setDate] = useState(today());
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['dailySummary', date],
     queryFn: () => getDailySummary(date),
     retry: false,
@@ -61,7 +62,9 @@ export default function DailySummaryPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-16"><Spinner size="lg" /></div>
-      ) : isError || !summary ? (
+      ) : isError ? (
+        <DataLoadError label="daily summary" onRetry={() => { void refetch(); }} />
+      ) : !summary ? (
         <Card>
           <p className="text-sm text-gray-500 py-4 text-center">
             No summary for {format(new Date(date), 'd MMM yyyy')} yet. Summaries are generated

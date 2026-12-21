@@ -13,6 +13,7 @@ import Modal from '@/components/ui/Modal';
 import Table, { type Column } from '@/components/ui/Table';
 import { useToast } from '@/components/ui/Toast';
 import { useMoney } from '@/lib/money';
+import DataLoadError from '@/components/ui/DataLoadError';
 
 interface Product {
   _id: string;
@@ -39,7 +40,7 @@ export default function InventoryPage() {
   const [page, setPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery<ProductsResponse>({
+  const { data, isLoading, isError, refetch } = useQuery<ProductsResponse>({
     queryKey: ['products', page, search],
     queryFn: async () => {
       const res = await api.get(`/products?page=${page}&limit=10&search=${encodeURIComponent(search)}`);
@@ -112,6 +113,8 @@ export default function InventoryPage() {
     },
   ];
 
+  if (isError && !data) return <DataLoadError label="products" onRetry={() => { void refetch(); }} />;
+
   return (
     <div className="space-y-6">
       <Link href="/owner/inventory/import" className="inline-flex rounded-lg border border-teal-700 px-4 py-2 font-semibold text-teal-800">Import products from Excel</Link><PriceAlertCard />
@@ -150,7 +153,11 @@ export default function InventoryPage() {
           data={products}
           keyExtractor={(p) => p._id}
           loading={isLoading}
-          emptyMessage="No products found. Add your first product!"
+          emptyState={search ? (
+            <div className="space-y-2"><p className="font-medium text-slate-800">No products match “{search}”.</p><button className="font-semibold text-teal-700 underline" onClick={() => { setSearch(''); setPage(1); }}>Clear search</button></div>
+          ) : (
+            <div className="space-y-2"><p className="font-medium text-slate-800">Your catalogue is empty.</p><p className="text-sm text-slate-500">Add products to start tracking stock and sales.</p><Link href="/owner/inventory/new" className="font-semibold text-teal-700 underline">Add your first product</Link></div>
+          )}
         />
 
         {/* Pagination */}

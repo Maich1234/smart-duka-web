@@ -98,7 +98,14 @@ export default function LandingPage() {
           <div className="hero-buttons"><Link href="/register" className="button button-dark">Create an account <ArrowRight size={18} aria-hidden="true" /></Link><a href="#features" className="text-link">See how it works <ArrowDown size={16} aria-hidden="true" /></a></div>
           <p className="hero-note">Already using DuQana? <Link href="/login">Sign in to your shop</Link>.</p>
         </div>
-        <figure className="hero-photo-panel"><div className="hero-visual"><Image src="/images/nairobi-shopfront.jpg" alt="Customers at a Nairobi shopfront stocked with drinks and household goods" fill sizes="(max-width: 800px) 100vw, 50vw" priority className="hero-photo" /></div><figcaption>Nairobi shopfront. Photo by <a href="https://www.pexels.com/photo/small-shopfront-in-busy-urban-setting-28505434/" target="_blank" rel="noopener noreferrer">Natalia Msungu / Pexels</a>.</figcaption></figure>
+        <figure className="hero-photo-panel"><div className="hero-visual"><Image src="/images/shop-editorial.webp" alt="Shopkeeper checking products at a busy neighborhood shop" fill sizes="(max-width: 800px) 100vw, 50vw" priority className="hero-photo" /></div><figcaption>A real shop, with the records to keep it moving.</figcaption></figure>
+      </section>
+      <section className="visual-story" aria-label="DuQana in the shop">
+        <div className="visual-story-copy"><p className="eyebrow">BUILT AROUND THE SHOP</p><h2>The work is physical. The records should feel lighter.</h2><p>DuQana gives the counter, the shelves and the end of day one shared source of truth.</p><Link href="/features" className="text-link">Explore all features <ArrowRight size={16} aria-hidden="true" /></Link></div>
+        <div className="visual-story-grid">
+          <figure><Image src="/images/duqana-shopkeeper-1280.webp" alt="Shopkeeper serving customers from a neighborhood produce shop" width={1280} height={720} /><figcaption>Serve customers with confidence.</figcaption></figure>
+          <figure><Image src="/images/duqana-stocktake-1280.webp" alt="Shopkeeper checking stock against products on the shelves" width={1280} height={720} /><figcaption>Know what needs restocking.</figcaption></figure>
+        </div>
       </section>
       <section id="features" className="feature-section">
         <div className="section-heading"><div><p className="eyebrow">SALES, STOCK AND CUSTOMER RECORDS</p><h2>What you can do<br />with DuQana.</h2></div><p>Use the same records when serving a customer, restocking or checking the day’s takings.</p></div>

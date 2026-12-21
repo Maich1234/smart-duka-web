@@ -16,9 +16,7 @@ const schema = z.object({
   confirmPassword: z.string(),
   shopName: z.string().min(2, 'Shop name must be at least 2 characters'),
   referralCode: z.string().max(40, 'Referral code is too long').optional(),
-  acceptedTerms: z.literal(true, {
-    error: 'Please accept the Terms and Privacy Policy to continue',
-  }),
+  acceptedTerms: z.literal(true, { message: 'Please accept the Terms and Privacy Policy to continue' }),
 }).refine((d) => d.password === d.confirmPassword, {
   message: "Passwords don't match",
   path: ['confirmPassword'],

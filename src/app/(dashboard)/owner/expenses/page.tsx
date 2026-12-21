@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Receipt, Trash2 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
@@ -17,6 +17,8 @@ import Table, { type Column } from '@/components/ui/Table';
 import { useToast } from '@/components/ui/Toast';
 import { useMoney } from '@/lib/money';
 import { useShop } from '@/hooks/useShop';
+import DataLoadError from '@/components/ui/DataLoadError';
+import TableEmptyState from '@/components/ui/TableEmptyState';
 import {
   MONEY_OUT_METHODS,
   MONEY_OUT_METHOD_LABELS,
@@ -47,6 +49,7 @@ const schema = z.object({
   date: z.string().optional(),
 });
 type FormData = z.infer<typeof schema>;
+type FormInput = z.input<typeof schema>;
 
 const categoryColors: Record<string, 'teal' | 'blue' | 'gold' | 'red' | 'yellow' | 'gray'> = {
   rent: 'blue', utilities: 'teal', salaries: 'gold', supplies: 'teal',
@@ -63,7 +66,7 @@ export default function ExpensesPage() {
 
   const [page, setPage] = useState(1);
 
-  const { data: expensesRaw, isLoading } = useQuery({
+  const { data: expensesRaw, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['expenses', page],
     queryFn: async () => {
       const res = await api.get('/expenses', { params: { page, limit: 10 } });
@@ -75,7 +78,7 @@ export default function ExpensesPage() {
   const totalPages = expensesRaw?.pagination?.pages ?? 1;
 
   const addMutation = useMutation({
-    mutationFn: (data: FormData) =>
+    mutationFn: (data: z.output<typeof schema>) =>
       api.post('/expenses', { ...data, amount: Number(data.amount) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
@@ -97,8 +100,8 @@ export default function ExpensesPage() {
     },
   });
 
-  const { register, handleSubmit, formState: { errors }, reset, watch, setValue } = useForm<z.input<typeof schema>, unknown, FormData>({
-    resolver: zodResolver(schema),
+  const { register, handleSubmit, formState: { errors }, reset, watch, setValue } = useForm<FormInput, unknown, FormData>({
+    resolver: zodResolver(schema) as Resolver<FormInput, unknown, FormData>,
     defaultValues: { paymentMethod: 'cash' },
   });
   const paymentMethod = watch('paymentMethod');
@@ -142,6 +145,8 @@ export default function ExpensesPage() {
     },
   ];
 
+  if (isError && !expensesRaw) return <DataLoadError label="expenses" onRetry={() => { void refetch(); }} />;
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -163,10 +168,11 @@ export default function ExpensesPage() {
           </div>
           <div>
             <p className="text-sm text-gray-500">Page {page} Subtotal</p>
-            <p className="text-2xl font-extrabold tabular-nums" style={{ color: '#0F172A' }}>{fmt(totalExpenses)}</p>
+            <p className="text-2xl font-extrabold tabular-nums" style={{ color: '#0F172A' }}>{expensesRaw ? fmt(totalExpenses) : 'Unavailable'}</p>
           </div>
         </div>
       </Card>
+      {isError && expensesRaw && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Showing saved expenses. They may be outdated.</span><Button variant="ghost" loading={isFetching} onClick={() => { void refetch(); }}>Retry</Button></div>}
 
       {/* Expenses List */}
       <Card padding="none" className="overflow-hidden">
@@ -175,7 +181,7 @@ export default function ExpensesPage() {
           data={expenses || []}
           keyExtractor={(e) => e._id}
           loading={isLoading}
-          emptyMessage="No expenses recorded yet."
+          emptyState={<TableEmptyState kind="first-use" title="No expenses recorded yet." detail="Record business spending here so it stays separate from sales income." />}
         />
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100">

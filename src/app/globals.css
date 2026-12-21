@@ -20,6 +20,7 @@
 }
 
 :root {
+  --font-plus-jakarta-sans: "Aptos", "Segoe UI", ui-sans-serif;
   --color-primary: #0F766E;
   --color-primary-dark: #115E59;
   --color-primary-light: #14B8A6;
@@ -39,6 +40,15 @@ body {
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+input, textarea, select {
+  font-size: 16px;
 }
 
 @keyframes toast-enter {
@@ -50,6 +60,11 @@ html {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes skeleton-sweep {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 1; }
 }
 
 .toast-enter {

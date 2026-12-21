@@ -23,7 +23,7 @@ const sizeStyles: Record<Size, string> = {
   sm: 'px-2.5 py-1 text-xs rounded-control',
   md: 'px-3.5 py-2 text-sm rounded-control',
   lg: 'px-5 py-2.5 text-base rounded-control',
-  icon: 'p-1.5 rounded-control',
+  icon: 'min-h-11 min-w-11 p-1.5 rounded-control',
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -32,8 +32,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         className={clsx(
-          'inline-flex items-center justify-center gap-2 font-semibold transition-[background-color,border-color,color,transform] duration-150 motion-reduce:transition-none disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-1',
+          'inline-flex min-h-11 items-center justify-center gap-2 select-none touch-manipulation font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-1',
           variantStyles[variant],
           sizeStyles[size],
           className
@@ -41,7 +42,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading && (
-          <span aria-hidden="true" className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full motion-safe:animate-spin" />
+          <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-full border-2 border-current/30 border-t-current motion-safe:animate-spin" />
         )}
         {children}
       </button>

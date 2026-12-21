@@ -13,6 +13,8 @@ import SupplierFormModal from '@/components/purchases/SupplierFormModal';
 import { deleteSupplier, getSuppliers, type Supplier } from '@/services/suppliers';
 import { useAuthStore } from '@/store/authStore';
 import { hasPermission } from '@/lib/permissions';
+import DataLoadError from '@/components/ui/DataLoadError';
+import TableEmptyState from '@/components/ui/TableEmptyState';
 
 const PAGE_SIZE = 15;
 
@@ -31,7 +33,7 @@ export default function SuppliersPage() {
   const [removing, setRemoving] = useState<Supplier | null>(null);
   const [error, setError] = useState('');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['suppliers', page, search],
     queryFn: () => getSuppliers({ page, limit: PAGE_SIZE, search: search || undefined }),
   });
@@ -96,6 +98,8 @@ export default function SuppliersPage() {
     },
   ];
 
+  if (isError && !data) return <DataLoadError label="suppliers" onRetry={() => { void refetch(); }} />;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -129,7 +133,11 @@ export default function SuppliersPage() {
           keyExtractor={(supplier) => supplier._id}
           loading={isLoading}
           onRowClick={(supplier) => router.push(`/owner/purchases/suppliers/${supplier._id}`)}
-          emptyMessage={search ? 'No suppliers match that.' : 'No suppliers yet.'}
+          emptyState={search ? (
+            <TableEmptyState kind="filtered" title={`No suppliers match “${search}”.`} actionLabel="Clear search" onAction={() => { setSearch(''); setPage(1); }} />
+          ) : (
+            <TableEmptyState kind="first-use" title="Your supplier list is empty." detail="Add suppliers to keep purchase records easy to understand." actionLabel={canCreate ? 'Add your first supplier' : undefined} onAction={canCreate ? () => setAdding(true) : undefined} />
+          )}
         />
       </Card>
 

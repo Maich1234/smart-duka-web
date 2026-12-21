@@ -64,14 +64,14 @@ export default function PrivacyPage() {
                 'Account details: your name, email address, phone number, and password (stored only as a salted hash, never in readable form).',
                 'Shop details: business name, address, county and sub-county, currency, tax rate, and logo.',
                 'Business records you enter: products, stock levels, sales, purchases, suppliers, expenses, and staff accounts.',
+                'Customer records you enter: names, phone numbers, email addresses, notes, and credit and loyalty activity. We use these to manage customer accounts, record sales and repayments, and operate loyalty programs.',
                 'Financial transaction data: M-Pesa receipt numbers, amounts, payer phone numbers, and payment status for sales and subscription payments.',
                 'Device information: a device identifier, platform, and push-notification token, used to deliver alerts and to enforce one-device-per-staff sign-in.',
                 'Diagnostic information: error reports and basic usage timings, used to fix crashes.',
               ]}
             />
             <P>
-              We do <strong>not</strong> collect your customers&apos; names, ID numbers, or addresses. We do
-              not track your location in the background, and we do not read your SMS messages. Where an
+              We do not track your location in the background or read your SMS messages. Where an
               M-Pesa confirmation is used to recover a payment, you paste the message yourself.
             </P>
           </Section>

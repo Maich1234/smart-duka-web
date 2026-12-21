@@ -96,7 +96,7 @@ export default function Modal({ isOpen, onClose, title, children, dismissible = 
               onClick={onClose}
             disabled={!dismissible}
             aria-label="Close dialog"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40"
+              className="min-h-11 min-w-11 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40"
             >
               <X className="w-4 h-4" />
             </button>
@@ -107,7 +107,7 @@ export default function Modal({ isOpen, onClose, title, children, dismissible = 
             onClick={onClose}
             disabled={!dismissible}
             aria-label="Close dialog"
-            className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40 z-10"
+            className="absolute top-4 right-4 min-h-11 min-w-11 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40 z-10"
           >
             <X className="w-4 h-4" />
           </button>

@@ -15,12 +15,12 @@ import { format } from 'date-fns';
 import StatsCard from '@/components/dashboard/StatsCard';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
-import Spinner from '@/components/ui/Spinner';
 import TrialBanner from '@/components/subscription/TrialBanner';
 import DailyBrief from '@/components/dashboard/DailyBrief';
 import NeedsAttention from '@/components/dashboard/NeedsAttention';
 import QuickActions from '@/components/dashboard/QuickActions';
 import DepletionSection from '@/components/dashboard/DepletionSection';
+import { SkeletonBlock, SkeletonRows } from '@/components/ui/Skeleton';
 import { useOwnerAttention } from '@/hooks/useAttention';
 import { buildDailyBrief } from '@/utils/dailyBrief';
 import { getOwnerDashboard, type OwnerDashboardData } from '@/services/dashboard';
@@ -40,7 +40,7 @@ export default function OwnerDashboardPage() {
   const brief = buildDailyBrief(data, fmt);
   const attention = useOwnerAttention(data);
 
-  if (isError) return <DataLoadError label="dashboard" onRetry={() => { void refetch(); }} />;
+  if (isError && !data) return <DataLoadError label="dashboard" onRetry={() => { void refetch(); }} />;
 
   return (
     <div className="space-y-6">
@@ -50,11 +50,15 @@ export default function OwnerDashboardPage() {
       </div>
 
       <TrialBanner />
+      {isError && data && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Showing saved dashboard figures. They may be outdated.</span><button className="font-semibold underline" onClick={() => { void refetch(); }}>Retry</button></div>}
 
       {/* Stats lead the page — the numbers a desktop dashboard exists to show
           shouldn't sit below three stacked full-width banners first. */}
       {isLoading ? (
-        <div className="flex justify-center py-8"><Spinner /></div>
+        <div role="status" aria-label="Loading dashboard statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <span className="sr-only">Loading dashboard statistics</span>
+          {[0, 1, 2].map((item) => <SkeletonBlock key={item} className="h-24 rounded-card bg-white" />)}
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <StatsCard
@@ -67,14 +71,14 @@ export default function OwnerDashboardPage() {
           <StatsCard
             icon={ShoppingCart}
             label="Transactions"
-            value={data?.transactionsToday || 0}
+            value={data ? data.transactionsToday : 'Unavailable'}
             iconColor="#C8932A"
             iconBg="#FEF3C7"
           />
           <StatsCard
             icon={Package}
             label="Total Products"
-            value={data?.totalProducts || 0}
+            value={data ? data.totalProducts : 'Unavailable'}
             iconColor="#14B8A6"
             iconBg="#CCFBF1"
           />
@@ -94,7 +98,7 @@ export default function OwnerDashboardPage() {
             </Link>
           </div>
           {isLoading ? (
-            <div className="flex justify-center py-8"><Spinner /></div>
+            <SkeletonRows rows={4} />
           ) : (data?.recentTransactions || []).length === 0 ? (
             <p className="text-sm text-gray-400 text-center py-8">No transactions yet today.</p>
           ) : (
@@ -139,7 +143,10 @@ export default function OwnerDashboardPage() {
             </Link>
           </div>
           {isLoading ? (
-            <div className="flex justify-center py-8"><Spinner /></div>
+            <div role="status" aria-label="Loading low stock items" className="space-y-4">
+              <span className="sr-only">Loading low stock items</span>
+              {[0, 1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-8 bg-slate-100" />)}
+            </div>
           ) : (data?.lowStockItems || []).length === 0 ? (
             <p className="text-sm text-gray-400 text-center py-8">All products are well-stocked!</p>
           ) : (

@@ -20,6 +20,7 @@ import clsx from 'clsx';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import Spinner from '@/components/ui/Spinner';
+import DataLoadError from '@/components/ui/DataLoadError';
 import { useToast } from '@/components/ui/Toast';
 import {
   getNotifications,
@@ -55,7 +56,7 @@ export default function NotificationsInbox() {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<AppNotification | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['notifications', page],
     queryFn: () => getNotifications({ page, limit: 20 }),
     refetchInterval: 60_000,
@@ -88,12 +89,16 @@ export default function NotificationsInbox() {
 
   const unreadCount = items.filter((n) => !n.read).length;
 
-  if (isLoading) {
+  if (isLoading && !data) {
     return (
       <div className="flex items-center justify-center py-20">
         <Spinner size="lg" />
       </div>
     );
+  }
+
+  if (isError && items.length === 0) {
+    return <DataLoadError label="notifications" onRetry={() => { void refetch(); }} />;
   }
 
   return (
@@ -121,7 +126,10 @@ export default function NotificationsInbox() {
           <p className="text-xs text-gray-400">Alerts and updates will show up here.</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <>
+          {isError && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Showing saved notifications. They may be outdated.</span><Button variant="ghost" loading={isFetching} onClick={() => { void refetch(); }}>Retry</Button></div>}
+          {unreadCount === 0 && !isError && <div role="status" className="flex items-center gap-2 rounded-lg border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-900"><span aria-hidden="true">✓</span><span>You’re all caught up. Your notification history is below.</span></div>}
+          <div className="space-y-2">
           {items.map((item) => {
             const { icon: Icon, label } = metaFor(item.type);
             return (
@@ -165,7 +173,8 @@ export default function NotificationsInbox() {
               </button>
             );
           })}
-        </div>
+          </div>
+        </>
       )}
 
       {totalPages > 1 && (

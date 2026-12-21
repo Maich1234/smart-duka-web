@@ -119,10 +119,26 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* Editorial image story: gives the product a human and local context before the functional proof. */
+.landing .visual-story { display:grid; grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr); gap:clamp(32px,6vw,90px); align-items:center; padding:clamp(72px,10vw,128px) 8%; background:#e9eee7; }
+.landing .visual-story-copy h2 { max-width:460px; margin:18px 0 20px; font-family:Georgia,serif; font-size:clamp(38px,4vw,58px); font-weight:400; letter-spacing:-.045em; line-height:1.04; }
+.landing .visual-story-copy>p:not(.eyebrow) { max-width:380px; color:#65776e; font-size:16px; line-height:1.8; }
+.landing .visual-story-copy .text-link { margin-top:28px; }
+.landing .visual-story-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:16px; align-items:end; }
+.landing .visual-story figure { margin:0; overflow:hidden; background:#d2ddd4; }
+.landing .visual-story figure:first-child { margin-top:44px; }
+.landing .visual-story img { display:block; width:100%; height:clamp(240px,32vw,420px); object-fit:cover; transition:transform .8s cubic-bezier(.22,1,.36,1); }
+.landing .visual-story figure:hover img { transform:scale(1.03); }
+.landing .visual-story figcaption { padding:14px 16px; color:#315348; background:#f4f6f1; font-size:12px; font-weight:700; }
 @media (max-width: 960px) {
   .landing .workflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .landing .workflow-number { grid-column: 1 / -1; margin: 0; }
 }
 @media (max-width: 620px) {
   .landing .workflow { grid-template-columns: minmax(0, 1fr); }
+  .landing .visual-story { grid-template-columns:1fr; padding:72px 6%; }
+  .landing .visual-story-grid { grid-template-columns:1fr 1fr; gap:10px; }
+  .landing .visual-story figure:first-child { margin-top:24px; }
+  .landing .visual-story img { height:220px; }
 }

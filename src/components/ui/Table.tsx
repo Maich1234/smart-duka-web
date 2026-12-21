@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { SkeletonBlock } from './Skeleton';
 
 export interface Column<T> {
   key: string;
@@ -13,6 +14,7 @@ interface TableProps<T> {
   keyExtractor: (row: T) => string;
   loading?: boolean;
   emptyMessage?: string;
+  emptyState?: React.ReactNode;
   onRowClick?: (row: T) => void;
 }
 
@@ -22,10 +24,11 @@ export default function Table<T>({
   keyExtractor,
   loading,
   emptyMessage = 'No data found',
+  emptyState,
   onRowClick,
 }: TableProps<T>) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-100">
+    <div className="overflow-x-auto rounded-xl border border-gray-100" aria-busy={loading || undefined}>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-gray-100" style={{ backgroundColor: '#F8FAFC' }}>
@@ -43,18 +46,18 @@ export default function Table<T>({
           </tr>
         </thead>
         <tbody className="bg-white divide-y divide-gray-50">
-          {loading ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-12 text-center">
-                <div className="flex items-center justify-center">
-                  <div className="w-6 h-6 border-2 border-gray-200 border-t-[#0F766E] rounded-full animate-spin" />
-                </div>
-              </td>
-            </tr>
+          {loading && data.length === 0 ? (
+            Array.from({ length: 5 }, (_, index) => (
+              <tr key={`skeleton-${index}`} aria-hidden="true">
+                {columns.map((col) => (
+                  <td key={col.key} className={clsx('px-4 py-3', col.className)}><SkeletonBlock className="h-4 w-3/4" /></td>
+                ))}
+              </tr>
+            ))
           ) : data.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-4 py-12 text-center text-gray-400">
-                {emptyMessage}
+                {emptyState || emptyMessage}
               </td>
             </tr>
           ) : (
