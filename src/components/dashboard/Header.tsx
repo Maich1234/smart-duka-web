@@ -35,7 +35,7 @@ export default function Header({ title, onMenuClick }: HeaderProps) {
           className="flex size-11 shrink-0 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-100 lg:hidden"
           aria-label="Open menu"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="w-5 h-5" aria-hidden="true" />
         </button>
 
         {title && <h1 className="truncate text-base font-bold sm:text-lg" style={{ color: '#0F172A' }}>{title}</h1>}
@@ -44,10 +44,10 @@ export default function Header({ title, onMenuClick }: HeaderProps) {
       <div className="flex min-w-0 items-center gap-1 sm:gap-3">
         <Link
           href={inboxHref}
-          className="relative flex size-11 shrink-0 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 transition-colors"
+          className="relative flex size-11 shrink-0 items-center justify-center rounded-control text-gray-500 transition-[background-color,color] duration-200 hover:bg-gray-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
           aria-label={unreadError ? 'Notifications, unread count unavailable' : unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         >
-          <Bell className="w-5 h-5" />
+          <Bell className="w-5 h-5" aria-hidden="true" />
           {!unreadError && unreadCount > 0 && (
             <span
               className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"

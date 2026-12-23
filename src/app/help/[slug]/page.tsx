@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { publicMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { SITE_URL } from '@/lib/site';
+import { SiteFooter } from '@/components/marketing/SiteFooter';
 import { SiteNav } from '@/components/marketing/SiteNav';
 import { HELP_TOPICS, getHelpTopic } from '@/lib/helpTopics';
 
@@ -34,7 +35,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#F8FAFC' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#f5f9f7' }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'DuQana', item: SITE_URL },
         { '@type': 'ListItem', position: 2, name: 'Help centre', item: `${SITE_URL}/help` },
@@ -42,7 +43,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
       ] }} />
       <SiteNav active="/help" />
 
-      <main className="max-w-3xl mx-auto px-4 py-10 lg:py-14">
+      <main id="main-content" tabIndex={-1} className="max-w-3xl mx-auto px-4 py-10 lg:py-14">
         <Link
           href="/help"
           className="inline-flex items-center gap-2 text-sm font-medium mb-8 hover:underline"
@@ -55,7 +56,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
         <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: '#64748B' }}>
           {topic.category}
         </p>
-        <h1 className="text-3xl lg:text-4xl font-extrabold mb-4 leading-tight" style={{ color: '#0F172A' }}>
+        <h1 className="text-3xl lg:text-4xl font-bold mb-4 leading-tight" style={{ color: '#0F172A' }}>
           {topic.title}
         </h1>
         <p className="text-lg leading-relaxed mb-10" style={{ color: '#475569' }}>
@@ -137,6 +138,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
           </Link>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

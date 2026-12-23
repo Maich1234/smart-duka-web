@@ -34,7 +34,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         className={clsx(
-          'inline-flex min-h-11 items-center justify-center gap-2 select-none touch-manipulation font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-1',
+          'inline-flex min-h-11 items-center justify-center gap-2 select-none touch-manipulation font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2',
           variantStyles[variant],
           sizeStyles[size],
           className

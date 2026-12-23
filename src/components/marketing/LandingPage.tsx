@@ -4,20 +4,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowRight, Check } from 'lucide-react';
+import { ArrowDown, ArrowRight, Check, Plus, Receipt, Package, ChartNoAxesCombined, HelpCircle } from 'lucide-react';
 import { createPublicQueryClient } from '@/lib/publicQueryClient';
 import { getPublicPlans, type PublicPlan } from '@/services/publicMarketing';
 import { SiteNav } from '@/components/marketing/SiteNav';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
-import { CounterPreview, StockPreview, SalesPreview } from '@/components/marketing/WorkflowPreviews';
-import { SUPPORT_PHONE } from '@/lib/site';
+import ShopDemo from './ShopDemo';
 import '@/app/landing.css';
 
-const workflows = [
-  { preview: CounterPreview, label: 'AT THE COUNTER', title: 'Record what the customer bought.', text: 'Search or scan a product, enter the quantity and choose how the customer paid. The sale updates stock and gives you a receipt to share.', points: ['Product search and barcode scanning', 'Record cash, M-Pesa, Airtel Money or bank transfers', 'Receipts with a verification QR code'], href: '/help/recording-sales', link: 'See the checkout steps' },
-  { preview: StockPreview, label: 'WHEN YOU RESTOCK', title: 'Check quantities before you buy.', text: 'Look up the stock left for each product. Record purchases and suppliers so incoming stock is accounted for alongside your sales.', points: ['Product quantities and low-stock alerts', 'Purchases and supplier records', 'Different sizes, units and product types'], href: '/help/managing-stock', link: 'Read the stock guide' },
-  { preview: SalesPreview, label: 'AT THE END OF THE DAY', title: 'Go back through the day’s sales.', text: 'Check what sold, which payment methods were used and who recorded each sale. Review customer balances without going through separate notebooks.', points: ['Sales history and reports', 'Staff accounts with permissions you control', 'Customer credit and repayments'], href: '/help/sales-reports', link: 'See the available reports' },
-];
 const steps = [
   ['Create your shop account', 'Add your shop details and choose the currency you use.'],
   ['Enter your products', 'Add prices and the quantities currently in stock.'],
@@ -33,7 +27,7 @@ function PricingCards({ plans }: { plans: PublicPlan[] }) {
 
   return (
     <div className="plans">
-      {plans.map(plan => {
+      {[...plans].sort((a, b) => (a.minUsers ?? a.maxStaff) - (b.minUsers ?? b.maxStaff) || a.monthlyPrice - b.monthlyPrice).map(plan => {
         const featured = plan.slug === 'starter';
         const inherited = plan.slug === 'growth' ? starter : plan.slug === 'business' ? growth ?? starter : undefined;
         const inheritedFeatures = inherited?.slug === 'growth' ? growthFeatures : starterFeatures;
@@ -59,22 +53,23 @@ function PricingCards({ plans }: { plans: PublicPlan[] }) {
             </header>
             <div className="plan-price">{plan.currency} {monthlyTotal.toLocaleString('en-KE')} <span>/ month{plan.billingType === 'per_staff' ? ' per staff' : ''}</span></div>
             {plan.billingType === 'flat' && (
-              <p className="plan-team">{featured ? 'The owner counts as one shop user.' : `${teamSize} shop users, including the owner.`}</p>
+              <p className="plan-team">{featured ? 'Includes the shop owner.' : `${teamSize} shop users, including the owner.`}</p>
             )}
             <div className="plan-features">
-              {inherited && <p className="plan-included">Everything in {inherited.name}</p>}
+              {inherited && <p className="plan-included">Includes all {inherited.name} features</p>}
               {highlights.length > 0 && (
-                <ul>{highlights.map(item => (
+                <ul>{highlights.slice(0, 4).map(item => (
                   <li key={item}><Check size={16} aria-hidden="true" />{normalize(item) === 'advanced analytics' ? 'Advanced inventory analytics' : normalize(item) === 'ai-powered business insights' ? 'Ask DuQana to explain changes in your sales or stock' : item}</li>
                 ))}</ul>
               )}
             </div>
+            {highlights.length > 4 && <details><summary>See {highlights.length - 4} more features</summary><ul>{highlights.slice(4).map(item => <li key={item}><Check size={16} aria-hidden />{item}</li>)}</ul></details>}
             <div className="plan-action">
               {plan.trialDays > 0 && (
                 <p className="plan-trial"><strong>{plan.trialDays} days free.</strong> No card or M-Pesa deposit required to start.</p>
               )}
-              <Link href="/register" className={`button ${featured ? 'button-dark' : 'plan-button-outline'}`}>
-                Create an account <ArrowRight size={16} aria-hidden="true" />
+              <Link href="/register" className="button button-light">
+                {plan.trialDays ? 'Start free trial' : 'Create account'} <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </article>
@@ -87,44 +82,83 @@ function PricingCards({ plans }: { plans: PublicPlan[] }) {
 export default function LandingPage() {
   const [publicClient] = useState(createPublicQueryClient);
   const plans = useQuery({ queryKey: ['public-plans'], queryFn: getPublicPlans, staleTime: 60_000, refetchOnMount: 'always', refetchOnWindowFocus: 'always', refetchInterval: 60_000, refetchIntervalInBackground: false, retry: 1 }, publicClient);
+  const trial = plans.data?.find(plan => plan.slug === 'starter')?.trialDays;
   return <div className="landing">
     <SiteNav />
-    <main>
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">DUQANA POS FOR KENYAN SHOPS</p>
-          <h1>Record a sale.<br />Keep stock up to date.</h1>
-          <p className="hero-description">Record sales, see what is left in stock and check what customers owe. Review the day’s takings from your phone.</p>
-          <div className="hero-buttons"><Link href="/register" className="button button-dark">Create an account <ArrowRight size={18} aria-hidden="true" /></Link><a href="#features" className="text-link">See how it works <ArrowDown size={16} aria-hidden="true" /></a></div>
-          <p className="hero-note">Already using DuQana? <Link href="/login">Sign in to your shop</Link>.</p>
-        </div>
-        <figure className="hero-photo-panel"><div className="hero-visual"><Image src="/images/shop-editorial.webp" alt="Shopkeeper checking products at a busy neighborhood shop" fill sizes="(max-width: 800px) 100vw, 50vw" priority className="hero-photo" /></div><figcaption>A real shop, with the records to keep it moving.</figcaption></figure>
-      </section>
-      <section className="visual-story" aria-label="DuQana in the shop">
-        <div className="visual-story-copy"><p className="eyebrow">BUILT AROUND THE SHOP</p><h2>The work is physical. The records should feel lighter.</h2><p>DuQana gives the counter, the shelves and the end of day one shared source of truth.</p><Link href="/features" className="text-link">Explore all features <ArrowRight size={16} aria-hidden="true" /></Link></div>
-        <div className="visual-story-grid">
-          <figure><Image src="/images/duqana-shopkeeper-1280.webp" alt="Shopkeeper serving customers from a neighborhood produce shop" width={1280} height={720} /><figcaption>Serve customers with confidence.</figcaption></figure>
-          <figure><Image src="/images/duqana-stocktake-1280.webp" alt="Shopkeeper checking stock against products on the shelves" width={1280} height={720} /><figcaption>Know what needs restocking.</figcaption></figure>
+    <main id="main-content" tabIndex={-1}>
+      <section className="dq-hero" data-enter>
+        <div className="wrap dq-wrap dq-split">
+          <div className="dq-copy hero-text">
+        <h1>Point of sale.<span>For Kenyan shops.</span></h1>
+            <p>Record cash and M-Pesa sales, track stock and see what customers owe, all from your phone.</p>
+            <div className="dq-actions"><Link href="/register" className="button button-light">Start free trial <ArrowRight size={18} /></Link><a href="#how-it-works" className="dq-link">How it works <ArrowDown size={16} /></a></div>
+            <small>{trial ? trial + ' days free. ' : ''}No card or M-Pesa deposit required.</small>
+          </div>
+          <ShopDemo />
         </div>
       </section>
-      <section id="features" className="feature-section">
-        <div className="section-heading"><div><p className="eyebrow">SALES, STOCK AND CUSTOMER RECORDS</p><h2>What you can do<br />with DuQana.</h2></div><p>Use the same records when serving a customer, restocking or checking the day’s takings.</p></div>
-        <div className="workflow-list">{workflows.map(({ preview: Preview, ...workflow }) => <article className="workflow" key={workflow.label}>
-          <p className="workflow-number">{workflow.label}</p><div><h3>{workflow.title}</h3><p>{workflow.text}</p><Link href={workflow.href} className="workflow-link">{workflow.link} <ArrowRight size={15} aria-hidden="true" /></Link><ul>{workflow.points.map(point => <li key={point}><Check size={16} aria-hidden="true" />{point}</li>)}</ul></div><Preview />
-        </article>)}</div>
+      <section id="features">
+        <div className="wrap dq-wrap dq-block">
+          <h2>DuQana checkout, stock and reports</h2>
+          <div className="dq-benefits">
+          {[
+            { icon: Receipt, name: 'Record a sale', body: 'Scan a barcode, choose how the customer paid and share a receipt they can verify.', slug: 'recording-sales', link: 'Checkout guide' },
+            { icon: Package, name: 'Know what to reorder', body: 'Each sale updates your stock count. Check low-stock alerts before placing an order.', slug: 'managing-stock', link: 'Stock guide' },
+            { icon: ChartNoAxesCombined, name: 'Check the day’s takings', body: 'Compare cash and M-Pesa totals, look up individual sales and see who served each customer.', slug: 'sales-reports', link: 'Sales reports' },
+          ].map(({ icon: Icon, name, body, slug, link }) => <article key={slug}><Icon size={30} aria-hidden /><h3>{name === 'Record a sale' ? 'DuQana checkout' : name === 'Know what to reorder' ? 'DuQana stock alerts' : 'DuQana sales reports'}</h3><p>{body}</p><Link className="dq-link" href={'/help/' + slug}>{link}<ArrowRight size={16} /></Link></article>)}
+          </div>
+          <div className="dq-feature-proof" aria-label="What stays connected after a sale">
+            <span><strong>PAYMENT</strong>Cash or M-Pesa</span>
+            <span><strong>STOCK</strong>Quantity updates</span>
+            <span><strong>RECORD</strong>Receipt and report</span>
+          </div>
+        </div>
       </section>
-      <section id="how-it-works" className="how-section">
-        <div className="how-intro"><p className="eyebrow">GETTING STARTED</p><h2>Set up the records<br />you sell from.</h2><p>Have your shop details, product prices and opening stock quantities ready.</p><Link href="/help/getting-started" className="text-link">Read the setup guide <ArrowRight size={17} aria-hidden="true" /></Link></div>
-        <ol className="steps">{steps.map(([title, text], index) => <li className="step" key={title}><span aria-hidden="true">{index + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
+      <section className="dq-workflow">
+        <div className="wrap dq-wrap dq-split dq-block">
+          <div className="dq-workflow-copy">
+            <p className="dq-kicker">THE DAILY LOOP</p>
+            <h2>One sale updates the rest of the shop.</h2>
+            <p>Record the payment once and DuQana keeps the useful parts together: today&apos;s takings, what is left on the shelf and what needs your attention next.</p>
+            <div className="dq-workflow-list" aria-label="What DuQana updates after a sale">
+              <span><strong>01</strong>Sale total</span>
+              <span><strong>02</strong>Stock count</span>
+              <span><strong>03</strong>Daily report</span>
+            </div>
+            <Link className="dq-link" href="/features">See all features <ArrowRight size={16} /></Link>
+          </div>
+          <div className="dq-workflow-visual">
+            <div className="dq-insight-label">A clearer end to the day</div>
+            <Image src="/images/hero-insight-card.png" alt="DuQana insight card showing a peak sales day" width={480} height={430} sizes="(max-width: 900px) 70vw, 26vw" />
+          </div>
+        </div>
       </section>
-      <section id="pricing" className="pricing-section">
-        <div className="section-heading"><div><p className="eyebrow">PRICING</p><h2>Choose your shop’s plan.</h2></div><p>Compare the monthly total and the number of shop users included.</p></div>
-        {plans.isPending ? <p className="plan-status" role="status">Loading current plans…</p> : plans.isError ? <div className="plan-status" role="alert">We couldn’t load pricing. <button onClick={() => plans.refetch()}>Try again</button> or <Link href="/contact">ask us about plans</Link>.</div> : !plans.data?.length ? <p className="plan-status">Plans are currently unavailable. <Link href="/contact">Ask us about pricing</Link>.</p> : <PricingCards plans={plans.data} />}
+      <section id="how-it-works" className="dq-soft">
+        <div className="wrap dq-wrap dq-block dq-split">
+          <div><h2>Set up your shop</h2><ol>{steps.map(([title, text], index) => <li key={title}><span>{index+1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
+          <Link href="/help/getting-started" className="dq-link">Read the setup guide <ArrowRight size={16} /></Link></div>
+          <Image src="/images/shop-editorial.webp" alt="Shopkeeper checking his phone at the counter" width={900} height={760} sizes="(max-width: 800px) 90vw, 48vw" />
+        </div>
       </section>
-      <section className="closing"><div><h2>Need help setting up?</h2><p>Tell us what you sell and how many people will use your shop account.</p></div><div className="closing-actions">
-        <a href={`tel:${SUPPORT_PHONE}`} className="button button-light">Call {SUPPORT_PHONE}</a>
-        <Link href="/contact" className="closing-link">Send a setup question <ArrowRight size={17} aria-hidden="true" /></Link>
-      </div></section>
+      <section id="pricing">
+        <div className="wrap dq-wrap dq-block">
+          <h2><Receipt size={32} aria-hidden />Pricing by team size</h2>
+          <p className="dq-intro">Count everyone who needs access, including the owner.</p>
+          {plans.isPending ? <p className="plan-status" role="status">Loading current plans…</p> : plans.isError ? <div className="plan-status" role="alert">We couldn’t load pricing. <button onClick={() => plans.refetch()}>Try again</button> or <Link href="/contact">ask us about plans</Link>.</div> : !plans.data?.length ? <p className="plan-status">Plans are currently unavailable. <Link href="/contact">Ask us about pricing</Link>.</p> : <PricingCards plans={plans.data} />}
+        </div>
+      </section>
+      <section className="dq-faq"><div className="wrap dq-wrap dq-faq-inner"><div><h2><HelpCircle size={32} aria-hidden />Shop owners’ questions</h2></div><div className="dq-faq-content">
+        {[
+          ['Can I sell on credit?', 'Yes. Choose credit at checkout, then record repayments against the customer’s balance.'],
+          ['Can I use my phone?', 'Yes. Open DuQana in your phone’s browser and sign in with your shop account.'],
+          ['Can staff use separate accounts?', 'Yes. Give staff their own sign-ins and choose which records and settings each person can access.'],
+        ].map(([q, answer]) => <details key={q}><summary>{q}<Plus size={20} /></summary><p>{answer}</p></details>)}
+        <Link className="dq-link" href="/contact">Ask the team <ArrowRight size={16} /></Link>
+        <div className="dq-faq-cta">
+          <div><p className="dq-kicker">READY WHEN YOU ARE</p><h3>Record your first sale with DuQana.</h3><p>Sales, stock and receipts stay together from the first transaction.</p></div>
+          <Link href="/register" className="button button-light">Start free trial <ArrowRight size={18} /></Link>
+        </div>
+      </div></div></section>
     </main>
     <SiteFooter />
   </div>;

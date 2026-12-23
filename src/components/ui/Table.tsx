@@ -65,7 +65,14 @@ export default function Table<T>({
               <tr
                 key={keyExtractor(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={clsx('hover:bg-gray-50 transition-colors', onRowClick && 'cursor-pointer')}
+                onKeyDown={onRowClick ? (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onRowClick(row);
+                  }
+                } : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                className={clsx('hover:bg-gray-50 transition-colors', onRowClick && 'cursor-pointer focus:outline-none focus-visible:bg-teal-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-700')}
               >
                 {columns.map((col) => (
                   <td key={col.key} className={clsx('px-4 py-3 text-gray-700', col.className)}>

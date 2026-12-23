@@ -76,6 +76,7 @@ export default function Modal({ isOpen, onClose, title, children, dismissible = 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
+        aria-hidden="true"
         className={clsx(
           'absolute inset-0 bg-black/50 transition-opacity duration-150 motion-reduce:transition-none',
           visible ? 'opacity-100' : 'opacity-0'
@@ -84,7 +85,7 @@ export default function Modal({ isOpen, onClose, title, children, dismissible = 
       />
       <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : 'Dialog'}
         className={clsx(
-          'relative w-full bg-white rounded-modal shadow-elevation-3 flex flex-col max-h-[90dvh] outline-none transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none',
+          'relative w-full bg-white rounded-modal shadow-elevation-3 flex flex-col max-h-[90dvh] outline-none transition-[opacity,transform] duration-200 ease-out overscroll-contain',
           visible ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.98]',
           sizeMap[size]
         )}
@@ -96,7 +97,7 @@ export default function Modal({ isOpen, onClose, title, children, dismissible = 
               onClick={onClose}
             disabled={!dismissible}
             aria-label="Close dialog"
-              className="min-h-11 min-w-11 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40"
+              className="min-h-11 min-w-11 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-[background-color,color] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 disabled:opacity-40"
             >
               <X className="w-4 h-4" />
             </button>
@@ -107,12 +108,12 @@ export default function Modal({ isOpen, onClose, title, children, dismissible = 
             onClick={onClose}
             disabled={!dismissible}
             aria-label="Close dialog"
-            className="absolute top-4 right-4 min-h-11 min-w-11 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40 z-10"
+            className="absolute top-4 right-4 min-h-11 min-w-11 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-[background-color,color] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 disabled:opacity-40 z-10"
           >
             <X className="w-4 h-4" />
           </button>
         )}
-        <div className="overflow-y-auto flex-1 p-6">{children}</div>
+        <div className="overflow-y-auto overscroll-contain flex-1 p-6">{children}</div>
       </div>
     </div>
   );

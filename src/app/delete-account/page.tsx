@@ -1,6 +1,7 @@
 import { publicMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { AlertTriangle, Smartphone, Mail, Users } from 'lucide-react';
+import { SiteFooter } from '@/components/marketing/SiteFooter';
 import { SiteNav } from '@/components/marketing/SiteNav';
 import { SUPPORT_EMAIL } from '@/lib/site';
 
@@ -21,11 +22,11 @@ export const metadata = publicMetadata('Delete your DuQana account', 'How to per
  */
 export default function DeleteAccountPage() {
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#F8FAFC' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#f5f9f7' }}>
       <SiteNav />
 
-      <main className="max-w-3xl mx-auto px-4 py-12 lg:py-16">
-        <h1 className="text-3xl lg:text-4xl font-extrabold mb-4" style={{ color: '#0F172A' }}>
+      <main id="main-content" tabIndex={-1} className="max-w-3xl mx-auto px-4 py-12 lg:py-16">
+        <h1 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: '#0F172A' }}>
           Delete your DuQana account
         </h1>
         <p className="text-lg leading-relaxed mb-10" style={{ color: '#475569' }}>
@@ -165,6 +166,7 @@ export default function DeleteAccountPage() {
           </section>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

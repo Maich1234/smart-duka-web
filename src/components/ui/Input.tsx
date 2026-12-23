@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import clsx from 'clsx';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -17,10 +17,13 @@ const uiSizeStyles = {
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, icon, hint, uiSize = 'md', className, ...props }, ref) => {
+    const id = useId();
+    const inputId = props.id ?? id;
+    const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
     return (
       <div className="space-y-1.5">
         {label && (
-          <label className="block text-sm font-medium" style={{ color: '#0F172A' }}>
+          <label htmlFor={inputId} className="block text-sm font-medium" style={{ color: '#0F172A' }}>
             {label}
           </label>
         )}
@@ -32,8 +35,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
           <input
             ref={ref}
+            id={inputId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
             className={clsx(
-              'w-full rounded-control border transition-colors bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30',
+              'w-full rounded-control border transition-[border-color,box-shadow] duration-200 bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]/30',
               uiSizeStyles[uiSize],
               icon ? 'pl-10 pr-4' : 'px-4',
               error ? 'border-red-400' : 'border-gray-200 focus:border-[#0F766E]',
@@ -43,8 +49,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
         </div>
-        {error && <p className="text-xs text-red-500">{error}</p>}
-        {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
+        {error && <p id={`${inputId}-error`} role="alert" className="text-xs text-red-600">{error}</p>}
+        {hint && !error && <p id={`${inputId}-hint`} className="text-xs text-gray-500">{hint}</p>}
       </div>
     );
   }

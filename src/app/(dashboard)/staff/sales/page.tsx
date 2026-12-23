@@ -584,7 +584,8 @@ export default function StaffSalesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold" style={{ color: '#0F172A' }}>Record Sale</h1>
+        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">Point of sale</p>
+        <h1 className="text-2xl font-bold tracking-tight" style={{ color: '#0F172A' }}>Record Sale</h1>
         <p className="text-sm text-gray-500 mt-0.5">Search products and process the sale</p>
       </div>
 
@@ -593,9 +594,10 @@ export default function StaffSalesPage() {
         {/* Product browser */}
         <div className="xl:col-span-3 space-y-4">
           <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…"
-              className="w-full pl-10 pr-4 py-3 rounded-control border border-gray-200 text-sm bg-white outline-none focus:ring-2 focus:ring-teal-200" />
+            <label htmlFor="pos-product-search" className="sr-only">Search products for sale</label>
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+            <input id="pos-product-search" name="pos-product-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…"
+              className="w-full pl-10 pr-4 py-3 rounded-control border border-gray-200 text-sm bg-white outline-none transition-[border-color,box-shadow] duration-200 focus-visible:border-teal-700 focus-visible:ring-2 focus-visible:ring-teal-200" />
           </div>
           {productsLoading ? (
             <div className="flex justify-center py-16"><Spinner size="lg" /></div>
@@ -609,7 +611,7 @@ export default function StaffSalesPage() {
                   const low = p.trackInventory && !out && p.quantity <= p.lowStockAlert;
                   return (
                     <button key={p._id} onClick={() => addToCart(p)}
-                      className={`bg-white rounded-control border text-left p-4 transition-all ${out ? 'border-gray-100' : 'hover:border-[#0F766E] hover:shadow-sm active:scale-95 border-gray-100'}`}>
+                      className={`bg-white rounded-control border text-left p-4 transition-[border-color,box-shadow,transform] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${out ? 'border-gray-100' : 'hover:border-[#0F766E] hover:shadow-sm active:scale-95 border-gray-100'}`}>
                       <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-3" style={{ backgroundColor: '#F0FDFA' }}>
                         <Package className="w-4 h-4" style={{ color: '#0F766E' }} />
                       </div>
@@ -677,12 +679,12 @@ export default function StaffSalesPage() {
                       {saleLinePreview(entry.product.productType, entry.product.promotions, entry.qty, entry.unitPrice).label && <p className="text-xs text-teal-700">{saleLinePreview(entry.product.productType, entry.product.promotions, entry.qty, entry.unitPrice).label}</p>}
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <button onClick={() => updateQty(cartKey(entry), -1)} className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50"><Minus className="w-3 h-3" /></button>
+                  <button type="button" aria-label={`Decrease quantity of ${entry.product.name}`} onClick={() => updateQty(cartKey(entry), -1)} className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"><Minus className="w-3 h-3" aria-hidden="true" /></button>
                       <span className="w-8 text-center text-sm font-bold">{entry.qty}</span>
-                      <button onClick={() => updateQty(cartKey(entry), 1)} className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50"><Plus className="w-3 h-3" /></button>
+                      <button type="button" aria-label={`Increase quantity of ${entry.product.name}`} onClick={() => updateQty(cartKey(entry), 1)} className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"><Plus className="w-3 h-3" aria-hidden="true" /></button>
                     </div>
                     <span className="text-sm font-bold min-w-[48px] text-right" style={{ color: '#0F172A' }}>{fmt(saleLinePreview(entry.product.productType, entry.product.promotions, entry.qty, entry.unitPrice).subtotal)}</span>
-                    <button onClick={() => removeFromCart(cartKey(entry))} className="text-gray-300 hover:text-red-400 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button type="button" aria-label={`Remove ${entry.product.name} from sale`} onClick={() => removeFromCart(cartKey(entry))} className="text-gray-300 hover:text-red-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /></button>
                   </div>
                 ))}
               </div>
@@ -730,7 +732,7 @@ export default function StaffSalesPage() {
                   <button onClick={handleCheckout} disabled={!canTrade || !shopData || !saleMethods.some(method => method.key === paymentMethod) || createSaleMutation.isPending || !!creditAttempt || creditStorageError || !creditStorageReady || (paymentMethod === CREDIT_METHOD_KEY && creditEnabled && !creditCustomer) || (paymentMethod === MPESA_METHOD_KEY && mpesaEnabled && !isValidPhone)}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-control font-semibold text-white disabled:opacity-60" style={{ backgroundColor: '#0F766E' }}>
                   {createSaleMutation.isPending
-                    ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Processing...</>
+                    ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Processing…</>
                     : paymentMethod === MPESA_METHOD_KEY && mpesaEnabled
                     ? <><Smartphone className="w-4 h-4" /> Send M-Pesa Request ({fmt(totalAmount)})</>
                     : <><CheckCircle className="w-4 h-4" /> Complete Sale ({fmt(totalAmount)})</>}

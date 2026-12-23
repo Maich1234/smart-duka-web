@@ -101,6 +101,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#F8FAFC' }}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-teal-800 focus:shadow-elevation-2">
+        Skip to content
+      </a>
       <SessionExpiredHandler />
       <ImpersonationBanner />
       <Sidebar
@@ -116,7 +119,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         )}
       >
         <Header onMenuClick={() => setMobileOpen(true)} />
-        <main className="min-w-0 flex-1 overflow-auto">
+        <main id="main-content" className="min-w-0 flex-1 overflow-auto">
           <div className="mx-auto w-full max-w-[1600px] p-4 lg:p-6 xl:p-8">
             <QueryFailureNotice />
             {canAccessRoute(user, pathname) ? (

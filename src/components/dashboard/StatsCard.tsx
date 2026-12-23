@@ -24,7 +24,7 @@ export default function StatsCard({
   const isNegative = change !== undefined && change < 0;
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+    <div className="bg-white rounded-card border border-slate-200 shadow-elevation-1 p-5 transition-[border-color,box-shadow] duration-200 hover:border-slate-300 hover:shadow-elevation-2">
       <div className="flex items-start justify-between mb-4">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center"
@@ -49,7 +49,7 @@ export default function StatsCard({
         )}
       </div>
       <p className="text-sm text-gray-500 mb-1">{label}</p>
-      <p className="text-2xl font-extrabold" style={{ color: '#0F172A' }}>{value}</p>
+      <p className="text-2xl font-bold tabular-nums tracking-tight" style={{ color: '#0F172A' }}>{value}</p>
       {changeLabel && (
         <p className="text-xs text-gray-400 mt-1">{changeLabel}</p>
       )}

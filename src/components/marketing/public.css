@@ -1,0 +1,40 @@
+@font-face {
+  font-family: "DuQana Sans";
+  src: url("../../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+div:has(> [data-public-nav]) {
+  --ease-out: cubic-bezier(.23,1,.32,1);
+  --ink: #102821;
+  --brand: #076853;
+  --rule: #dbe5e1;
+  --font-plus-jakarta-sans: "DuQana Sans", system-ui;
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  overflow-wrap: anywhere;
+}
+[data-public-nav] ~ :where(main,section,footer) :is(a,button,summary) {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+[data-public-nav] ~ :where(main,section,footer) :focus-visible {outline: 3px solid #076853; outline-offset: 4px}
+[data-public-nav] ~ :where(main,section,footer) :is(a,button,summary):focus {outline: 3px solid #076853; outline-offset: 3px}
+[data-public-nav] ~ main :where(h1,h2,h3), [data-public-nav] ~ section h1 {letter-spacing:-.035em; line-height:1.12}
+[data-public-nav] ~ main :where(a[class*="bg-"]) {border-radius:10px; min-height:46px}
+[data-public-nav] ~ main :where(a,button):active,[data-public-nav] ~ section :where(a,button):active {transform:scale(.97)}
+[data-public-nav] ~ main :where(h2) {font-size:clamp(34px,3.6vw,52px)}
+[data-public-nav] ~ main :where(h3) {font-size:19px}
+[data-public-nav] ~ main :where(article) {border-color:var(--rule)}
+[data-public-footer] {padding-inline:max(5%,calc((100% - 1200px)/2))}
+[data-public-nav] ~ main :where(a,button) svg {transition: transform 180ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine) {
+  [data-public-nav] ~ main :where(a):hover svg.lucide-arrow-right {transform:translateX(4px)}
+  [data-public-nav] ~ main a[class*="bg-teal"]:hover {background-color:#075748}
+}
+@media(max-width:600px) {
+  [data-public-nav] ~ section h1, [data-public-nav] ~ main > section:first-child:not(.dq-hero) h1 {font-size:clamp(32px,9vw,42px)}
+  [data-public-nav] ~ section, [data-public-nav] ~ main:not(.landing main) > section[class*="py-"] {padding-block:44px}
+  [data-public-nav] ~ section input, [data-public-nav] ~ section textarea {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  div:has(> [data-public-nav]) :is(a,button,svg,img,summary):is(:hover,:active) {transform:none!important}
+}

@@ -25,23 +25,22 @@ export default function HelpPage() {
   })).filter((g) => g.topics.length > 0);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#F8FAFC' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#f5f9f7' }}>
       <SiteNav active="/help" />
 
-      <section className="py-16 lg:py-20" style={{ backgroundColor: '#103D38' }}>
+      <section className="py-16 lg:py-20" style={{ backgroundColor: '#093d34' }}>
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="mb-5 text-sm font-semibold uppercase tracking-wider text-teal-100">Help centre</p>
-          <h1 className="text-4xl lg:text-5xl font-extrabold text-white mb-5 leading-tight">
+          <p className="mb-5 text-sm font-semibold text-teal-100">Help centre</p>
+          <h1 className="text-4xl lg:text-5xl font-bold text-white mb-5 leading-tight">
             Find a DuQana guide
           </h1>
           <p className="text-lg text-white/80 leading-relaxed max-w-2xl mx-auto">
-            Plain-language guides for the parts of DuQana that can be confusing at first. Browse by
-            topic below.
+            Find instructions for recording sales, managing stock and setting up staff accounts.
           </p>
         </div>
       </section>
 
-      <main className="max-w-4xl mx-auto px-4 py-14">
+      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-14">
         <a
           href="/help/duqana-ai"
           className="group flex items-center gap-4 rounded-xl border border-gray-100 p-5 mb-12 hover:shadow-sm transition-all"

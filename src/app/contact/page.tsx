@@ -66,15 +66,16 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#F8FAFC' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#f5f9f7' }}>
       <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" />
       <SiteNav active="/contact" />
 
+      <main id="main-content" tabIndex={-1}>
       {/* Hero */}
-      <section className="py-16 lg:py-24" style={{ backgroundColor: '#103D38' }}>
+      <section className="py-16 lg:py-24" style={{ backgroundColor: '#093d34' }}>
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="mb-5 text-sm font-semibold uppercase tracking-wider text-teal-100">Contact</p>
-          <h1 className="text-4xl lg:text-5xl font-extrabold text-white mb-4">Talk to the DuQana team</h1>
+          <p className="mb-5 text-sm font-semibold text-teal-100">Contact</p>
+          <h1 className="text-4xl lg:text-5xl font-bold text-white mb-4">Talk to the DuQana team</h1>
           <p className="text-xl text-white/80 max-w-2xl mx-auto">
             Ask about setting up your shop, a payment or your account. For a problem in the app, tell us which screen you were using.
           </p>
@@ -107,7 +108,7 @@ export default function ContactPage() {
           <div className="grid lg:grid-cols-2 gap-16">
             {/* Contact Form */}
             <div>
-              <h2 className="text-2xl font-extrabold mb-2" style={{ color: '#0F172A' }}>Send a message</h2>
+              <h2 className="text-2xl font-bold mb-2" style={{ color: '#0F172A' }}>Send a message</h2>
               <p className="text-gray-600 mb-8">Leave your email so we can reply. Include your shop name if you already have an account.</p>
 
               {submitted ? (
@@ -235,7 +236,7 @@ export default function ContactPage() {
 
             {/* FAQ */}
             <div>
-              <h2 className="text-2xl font-extrabold mb-2" style={{ color: '#0F172A' }}>Before you send a message</h2>
+              <h2 className="text-2xl font-bold mb-2" style={{ color: '#0F172A' }}>Before you send a message</h2>
               <p className="text-gray-600 mb-8">These answers may help with your question. For plan prices, check the pricing section on the home page.</p>
               <div className="space-y-4">
                 {faqs.map((faq, i) => (
@@ -247,6 +248,7 @@ export default function ContactPage() {
         </div>
       </section>
 
+      </main>
       <SiteFooter />
     </div>
   );
