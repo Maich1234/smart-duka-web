@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -94,7 +95,7 @@ input, textarea, select {
 }
 
 [data-duqana-wordmark] {
-  font-family: var(--font-duqana-wordmark), var(--font-plus-jakarta-sans), sans-serif;
-  font-weight: 400;
+  font-family: "Comfortaa", var(--font-duqana-wordmark), var(--font-plus-jakarta-sans), sans-serif;
+  font-weight: 600;
   letter-spacing: normal;
 }

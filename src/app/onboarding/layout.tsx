@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ShoppingBag } from 'lucide-react';
+import Image from 'next/image';
 import { useAuthStore } from '@/store/authStore';
 import Spinner from '@/components/ui/Spinner';
 
@@ -38,10 +38,8 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
     <div className="min-h-screen py-10 px-4" style={{ backgroundColor: '#F8FAFC' }}>
       <div className="max-w-lg mx-auto">
         <div className="flex items-center justify-center gap-2 mb-8">
-          <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#0F766E' }}>
-            <ShoppingBag className="w-5 h-5 text-white" />
-          </span>
-          <span className="font-extrabold text-lg" style={{ color: '#0F172A' }}>DuQana</span>
+          <Image src="/icons/logo-mark-v2.png" alt="" width={32} height={32} />
+          <span className="font-semibold text-lg" data-duqana-wordmark style={{ color: '#0F172A' }}>DuQana</span>
         </div>
         {children}
       </div>

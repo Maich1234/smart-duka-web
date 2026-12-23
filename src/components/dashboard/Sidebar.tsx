@@ -194,7 +194,7 @@ function SidebarContent({
     <>
       {/* Logo */}
       <div className={clsx('flex items-center h-16 border-b border-gray-100 px-4', collapsed ? 'justify-center' : 'gap-3')}>
-        <Image src="/icons/logo-mark.png" alt={collapsed ? 'DuQana' : ''} width={32} height={32} className="shrink-0" />
+        <Image src="/icons/logo-mark-v2.png" alt={collapsed ? 'DuQana' : ''} width={32} height={32} className="shrink-0" />
         {!collapsed && (
           <span data-duqana-wordmark className="text-lg flex-1" style={{ color: '#0F172A' }}>DuQana</span>
         )}

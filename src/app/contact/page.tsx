@@ -83,7 +83,7 @@ export default function ContactPage() {
       </section>
 
       {/* Contact methods */}
-      <section className="py-12 bg-white border-b border-gray-100">
+      <section className="py-12 bg-[#e5e5e5] border-b border-gray-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {contactMethods.map((c) => (
@@ -143,7 +143,7 @@ export default function ContactPage() {
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                         placeholder="Your name"
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-teal-200 transition-all"
-                        style={{ backgroundColor: '#fff' }}
+                        style={{ backgroundColor: '#f2f2f2' }}
                       />
                     </div>
                     <div>
@@ -174,7 +174,7 @@ export default function ContactPage() {
                       required
                       value={form.subject}
                       onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-teal-200 transition-all bg-white"
+                      className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-teal-200 transition-all bg-[#f2f2f2]"
                     >
                       <option value="">Select a subject...</option>
                       <option>General Enquiry</option>
@@ -257,7 +257,7 @@ export default function ContactPage() {
 function FAQItem({ q, a, href, link }: { q: string; a: string; href?: string; link?: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+    <div className="border border-gray-300 rounded-xl overflow-hidden bg-[#f2f2f2]">
       <button
         aria-expanded={open}
         onClick={() => setOpen(!open)}

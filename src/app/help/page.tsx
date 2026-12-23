@@ -25,7 +25,7 @@ export default function HelpPage() {
   })).filter((g) => g.topics.length > 0);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#f5f9f7' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#e5e5e5' }}>
       <SiteNav active="/help" />
 
       <section className="py-16 lg:py-20" style={{ backgroundColor: '#093d34' }}>
@@ -68,7 +68,7 @@ export default function HelpPage() {
                 <Link
                   key={topic.slug}
                   href={`/help/${topic.slug}`}
-                  className="group flex items-start gap-4 bg-white rounded-xl border border-gray-100 p-5 hover:border-teal-600 hover:shadow-sm transition-all"
+                  className="group flex items-start gap-4 bg-[#f2f2f2] rounded-xl border border-gray-300 p-5 hover:border-teal-600 hover:shadow-sm transition-all"
                 >
                   <div className="flex-1">
                     <h3 className="font-semibold mb-1" style={{ color: '#0F172A' }}>
@@ -85,7 +85,7 @@ export default function HelpPage() {
           </section>
         ))}
 
-        <div className="bg-white rounded-xl border border-gray-100 p-6 text-center">
+        <div className="bg-[#f2f2f2] rounded-xl border border-gray-300 p-6 text-center">
           <h2 className="font-semibold mb-2" style={{ color: '#0F172A' }}>
             Still stuck?
           </h2>

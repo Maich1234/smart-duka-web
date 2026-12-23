@@ -35,7 +35,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#f5f9f7' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#e5e5e5' }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'DuQana', item: SITE_URL },
         { '@type': 'ListItem', position: 2, name: 'Help centre', item: `${SITE_URL}/help` },
@@ -63,7 +63,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
           {topic.summary}
         </p>
 
-        <article className="bg-white rounded-2xl border border-gray-100 p-6 lg:p-8">
+        <article className="bg-[#f2f2f2] rounded-2xl border border-gray-300 p-6 lg:p-8">
           {topic.sections.map((section, index) => (
             <section id={section.id} key={index} className={`scroll-mt-28 ${index > 0 ? 'mt-8' : ''}`}>
               {section.heading && (
@@ -115,7 +115,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
                 <Link
                   key={r.slug}
                   href={`/help/${r.slug}`}
-                  className="group flex items-center gap-4 bg-white rounded-xl border border-gray-100 p-4 hover:border-teal-600 transition-colors"
+                  className="group flex items-center gap-4 bg-[#f2f2f2] rounded-xl border border-gray-300 p-4 hover:border-teal-600 transition-colors"
                 >
                   <span className="flex-1 font-medium" style={{ color: '#0F172A' }}>{r.title}</span>
                   <ChevronRight className="w-5 h-5 shrink-0 text-gray-300 group-hover:text-teal-700 transition-colors" />
@@ -125,7 +125,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<Params
           </section>
         )}
 
-        <div className="mt-10 bg-white rounded-xl border border-gray-100 p-6 text-center">
+        <div className="mt-10 bg-[#f2f2f2] rounded-xl border border-gray-300 p-6 text-center">
           <p className="text-sm mb-4" style={{ color: '#64748B' }}>
             Didn&apos;t answer your question?
           </p>
